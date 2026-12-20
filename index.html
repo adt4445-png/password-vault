@@ -1,0 +1,1737 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#FAF8F3">
+<meta name="description" content="아이디와 비밀번호를 이 기기에만 암호화해 보관하는 개인 금고">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="내 금고">
+<title>내 금고</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<style>
+:root{
+  --gold-1:#F3D882;
+  --gold-2:#D4AF37;
+  --gold-3:#B88E28;
+  --gold-bright:#E8C55A;
+  --gold-ink:#8F6F20;
+  --ink:#2B2414;
+  --ink-soft:#84754F;
+  --dark-bg:#0B0B0D;
+  --dark-card:#151519;
+  --dark-border:rgba(212,175,55,.28);
+  --dark-text:#F5F1E6;
+  --dark-muted:#A79E89;
+  --font-ui:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Segoe UI",Roboto,sans-serif;
+  --font-serif:"Noto Serif KR","Nanum Myeongjo",Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{margin:0;padding:0;-webkit-text-size-adjust:100%;color-scheme:light dark;background:#FAF8F3}
+body{margin:0;padding:0;font-family:var(--font-ui);min-height:100vh;min-height:100dvh;background:#FAF8F3}
+body[data-screen="lock"]{background:#FAF8F3}
+body[data-screen="vault"]{background:#0B0B0D}
+body.modal-open{overflow:hidden}
+[hidden]{display:none!important}
+button{font-family:inherit;cursor:pointer;touch-action:manipulation}
+input,textarea,select{font-family:inherit}
+h1,h2,h3,p{margin:0}
+.ico{display:inline-flex;align-items:center;justify-content:center;flex:none}
+.ico svg{display:block;width:100%;height:100%}
+
+/* ============ 공통 버튼 ============ */
+.btn{
+  appearance:none;border:0;border-radius:14px;min-height:48px;padding:0 18px;
+  font-size:15px;font-weight:700;font-family:inherit;color:#221904;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  background:linear-gradient(135deg,#FBE7A1 0%,#F3D882 22%,#D4AF37 55%,#B88E28 100%);
+  box-shadow:0 6px 18px rgba(184,142,40,.32),inset 0 1px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(120,90,12,.25);
+  transition:transform .12s ease,filter .12s ease;
+  position:relative;overflow:hidden;white-space:nowrap;
+}
+.btn:hover:not(:disabled){filter:brightness(1.04)}
+.btn:active:not(:disabled){transform:scale(.975)}
+.btn:disabled{filter:grayscale(.2) brightness(.94);opacity:.8;cursor:default}
+.btn:focus-visible{outline:2px solid var(--gold-ink);outline-offset:2px}
+.btn-open{min-width:210px;min-height:56px;font-size:16.5px;letter-spacing:.02em;margin-top:20px}
+.btn-open::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;
+  background:linear-gradient(105deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.5) 50%,rgba(255,255,255,0) 100%);
+  transform:skewX(-18deg);animation:sheen 3.8s ease-in-out infinite;pointer-events:none}
+.btn-open:disabled::after{display:none}
+.btn-open:disabled{opacity:.9;filter:none}
+@keyframes sheen{0%,62%{left:-70%}84%,100%{left:130%}}
+.btn-light-ghost{background:#FFFFFF;border:1px solid rgba(184,142,40,.38);color:#6B5720;box-shadow:0 2px 8px rgba(184,142,40,.12)}
+.btn-dark-ghost{background:#1B1B20;border:1px solid rgba(212,175,55,.28);color:#D8CFB8;box-shadow:none}
+.btn-outline-gold{background:#151519;border:1.5px solid rgba(212,175,55,.42);color:var(--gold-bright);box-shadow:none;font-size:13.5px;min-height:48px;padding:0 10px}
+.btn-outline-gold .ico{width:16px;height:16px}
+.btn-danger{background:rgba(255,90,80,.07);border:1.5px solid rgba(255,110,100,.36);color:#FF9A90;box-shadow:none;min-height:48px;width:100%}
+.btn-danger-solid{background:linear-gradient(135deg,#FF8A80 0%,#E5484D 60%,#C93035 100%);color:#FFF7F5;
+  box-shadow:0 6px 18px rgba(229,72,77,.30),inset 0 1px 0 rgba(255,255,255,.3)}
+.btn-outline-gold:focus-visible,.btn-danger:focus-visible{outline:2px solid var(--gold-bright);outline-offset:2px}
+
+.icon-btn{
+  appearance:none;background:transparent;border:0;padding:0;
+  min-width:44px;min-height:44px;width:44px;height:44px;border-radius:12px;
+  display:inline-flex;align-items:center;justify-content:center;color:inherit;flex:none;
+  transition:background .15s ease,color .15s ease,transform .1s ease;
+}
+.icon-btn svg{width:20px;height:20px}
+.icon-btn:hover{background:rgba(212,175,55,.12)}
+.icon-btn:active{transform:scale(.92)}
+.icon-btn:focus-visible{outline:2px solid var(--gold-2);outline-offset:1px}
+
+/* ============ 잠금 화면 (화이트 × 골드) ============ */
+.screen{min-height:100vh;min-height:100dvh;width:100%;position:relative}
+.lock-screen{
+  color-scheme:light;color:var(--ink);
+  display:flex;align-items:stretch;justify-content:center;
+  background:
+    radial-gradient(120% 62% at 50% 30%,rgba(243,216,130,.24) 0%,rgba(243,216,130,.07) 42%,rgba(243,216,130,0) 68%),
+    linear-gradient(180deg,#FFFFFF 0%,#FCFAF5 44%,#F7F2E5 100%);
+}
+.lock-inner{
+  width:100%;max-width:440px;min-height:100vh;min-height:100dvh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  padding:calc(26px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom));
+  position:relative;z-index:1;
+}
+.lock-emblem{width:30px;height:30px;margin:0 auto 8px;color:#C39B33;filter:drop-shadow(0 3px 6px rgba(184,142,40,.30))}
+.lock-title{
+  font-family:var(--font-serif);font-size:36px;font-weight:800;letter-spacing:.16em;text-indent:.16em;line-height:1.2;
+  background:linear-gradient(118deg,#A67C1E 0%,#C9A22D 24%,#EFD075 50%,#C9A22D 76%,#A67C1E 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+}
+.lock-flourish{display:flex;align-items:center;justify-content:center;gap:10px;margin:9px auto 0;width:170px}
+.lock-flourish span{height:1px;flex:1;background:linear-gradient(90deg,rgba(184,142,40,0),rgba(184,142,40,.55))}
+.lock-flourish span:last-child{background:linear-gradient(90deg,rgba(184,142,40,.55),rgba(184,142,40,0))}
+.lock-flourish i{font-style:normal;font-size:8px;color:#C9A22D;line-height:1}
+.lock-sub{margin:8px 0 0;font-size:13.5px;color:#8A7A55;letter-spacing:.02em;font-weight:500}
+
+.vault-stage{position:relative;width:min(74vw,300px);aspect-ratio:1/1;margin:16px auto 10px;perspective:1000px;flex:none}
+.vault-aura{position:absolute;inset:-12%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(243,216,130,.58) 0%,rgba(243,216,130,.24) 42%,rgba(243,216,130,0) 70%);filter:blur(2px)}
+.vault-interior{position:absolute;inset:8.5%;border-radius:50%;opacity:0;pointer-events:none;
+  background:radial-gradient(circle at 50% 42%,#3A3014 0%,#191509 38%,#0B0B0D 68%,#050506 100%);
+  box-shadow:inset 0 0 34px rgba(232,197,90,.32),0 0 52px rgba(232,197,90,.24)}
+.vault-door-btn{
+  position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:transparent;border-radius:50%;
+  display:block;transform-origin:88% 50%;will-change:transform;transition:transform .16s ease;
+}
+.vault-door-btn:active{transform:scale(.985)}
+.vault-door-btn:focus-visible{box-shadow:0 0 0 3px rgba(212,175,55,.45)}
+.vault-door-btn[disabled]{cursor:default}
+.vault-door-btn svg{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 18px 26px rgba(184,142,40,.28))}
+#vault-dial{transform-box:fill-box;transform-origin:center}
+
+.vault-stage.unlocking #vault-dial{animation:dialSpin .56s cubic-bezier(.32,.06,.24,1) both}
+@keyframes dialSpin{from{transform:rotate(0deg)}to{transform:rotate(-405deg)}}
+.vault-stage.unlocking .vault-door-btn{animation:doorSwing .56s cubic-bezier(.42,.05,.22,1) both;pointer-events:none}
+@keyframes doorSwing{
+  0%{transform:rotateY(0deg) translateX(0) scale(1);opacity:1}
+  35%{transform:rotateY(7deg) translateX(-2px) scale(1);opacity:1}
+  100%{transform:rotateY(38deg) translateX(-14px) scale(.97);opacity:.12}
+}
+.vault-stage.unlocking .vault-interior{animation:interiorReveal .56s ease-out both}
+@keyframes interiorReveal{0%{opacity:0;transform:scale(.96)}45%{opacity:.88}100%{opacity:1;transform:scale(1.06)}}
+.vault-stage.unlocking .vault-aura{animation:auraPulse .56s ease-out both}
+@keyframes auraPulse{0%{opacity:.9;transform:scale(1)}100%{opacity:1;transform:scale(1.14)}}
+.lock-screen.is-opening .lock-inner{animation:lockFade .56s ease-in both}
+@keyframes lockFade{0%{opacity:1;transform:scale(1)}70%{opacity:.65}100%{opacity:0;transform:scale(1.03)}}
+
+.lock-heading{margin:8px 0 0;font-size:19px;font-weight:700;letter-spacing:-.01em;color:#3A2F18}
+.lock-hint{margin:6px 0 0;font-size:13px;color:#8A7A55}
+.lock-notice{margin:12px 0 0;padding:9px 14px;border-radius:12px;background:rgba(212,175,55,.13);border:1px solid rgba(212,175,55,.38);
+  color:#7A5E14;font-size:12.5px;line-height:1.55;max-width:330px;font-weight:600}
+.lock-foot{margin:22px 0 0;font-size:11.5px;color:#9B8C66;line-height:1.5;display:flex;align-items:center;gap:6px;justify-content:center}
+.lock-foot .ico{width:12px;height:12px;color:#B79B4C}
+
+/* ============ PIN / 마스터 비밀번호 오버레이 ============ */
+.pin-overlay{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;
+  padding:20px 16px calc(20px + env(safe-area-inset-bottom));color-scheme:light;
+  background:rgba(35,28,10,.34);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);animation:fadeIn .2s ease}
+.pin-card{width:100%;max-width:380px;background:linear-gradient(180deg,#FFFFFF 0%,#FCF9F1 100%);
+  border:1px solid rgba(212,175,55,.45);border-radius:24px;padding:26px 22px 22px;position:relative;text-align:left;color:var(--ink);
+  box-shadow:0 26px 60px rgba(80,60,10,.22),inset 0 1px 0 #FFFFFF;animation:cardPop .26s cubic-bezier(.2,.9,.3,1.08)}
+@keyframes cardPop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.pin-close{position:absolute;top:10px;right:10px;color:#8A7A55}
+.pin-close:hover{background:rgba(184,142,40,.12)}
+.pin-icon{width:54px;height:54px;border-radius:50%;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;color:#7A5E14;
+  background:radial-gradient(circle at 35% 30%,#FFF6D8,#F3D882 55%,#D4AF37);border:1px solid rgba(184,142,40,.5);
+  box-shadow:0 6px 16px rgba(184,142,40,.28)}
+.pin-icon .ico{width:26px;height:26px}
+.pin-card h2{margin:0;font-size:21px;font-weight:800;text-align:center;color:#2B2414;letter-spacing:-.01em}
+.pin-desc{margin:8px 0 18px;text-align:center;font-size:13px;color:#84754F;line-height:1.55}
+.pin-actions{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;margin-top:20px}
+.pin-actions .btn{min-height:52px;padding:0 10px}
+.pin-card .field-label:first-of-type{margin-top:0}
+
+/* ============ 공통 필드 ============ */
+.field-label{display:block;font-size:12.5px;font-weight:700;color:#6F5D2C;margin:14px 0 6px;letter-spacing:.01em}
+.field{width:100%;height:50px;background:#FFFFFF;border:1.5px solid rgba(184,142,40,.32);border-radius:13px;
+  padding:0 14px;font-size:16px;color:#2B2414;outline:none;transition:border-color .15s ease,box-shadow .15s ease}
+.field::placeholder{color:#B5A887}
+.field:focus{border-color:var(--gold-2);box-shadow:0 0 0 3.5px rgba(212,175,55,.18)}
+.field.textarea{height:auto;min-height:78px;padding:12px 14px;line-height:1.5;resize:vertical}
+.pw-field{position:relative}
+.pw-field .field{padding-right:52px}
+.pw-field .icon-btn{position:absolute;right:3px;top:50%;transform:translateY(-50%);color:#9A8A62}
+.pw-field .icon-btn:active{transform:translateY(-50%) scale(.92)}
+.form-error{margin:10px 0 0;padding:9px 12px;border-radius:10px;background:rgba(200,60,50,.08);
+  border:1px solid rgba(200,60,50,.25);color:#B23A2E;font-size:12.5px;line-height:1.45;font-weight:600;text-align:left}
+.form-error.dark{background:rgba(255,90,80,.08);border-color:rgba(255,110,100,.3);color:#FF9A90}
+.field-hint{margin:10px 0 0;font-size:11.5px;color:#9A8A62;line-height:1.5}
+
+/* ============ 금고 내부 (블랙 × 골드) ============ */
+.vault-screen{
+  color-scheme:dark;color:var(--dark-text);
+  background:
+    radial-gradient(110% 36% at 50% -4%,rgba(212,175,55,.16) 0%,rgba(212,175,55,.05) 45%,rgba(212,175,55,0) 70%),
+    #0B0B0D;
+  padding-bottom:calc(112px + env(safe-area-inset-bottom));
+  animation:vaultIn .34s ease;
+}
+/* transform을 남기면 position:fixed 자식(FAB·시트)의 기준이 화면이 아니게 되므로 opacity만 애니메이션한다 */
+@keyframes vaultIn{from{opacity:0}to{opacity:1}}
+.v-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:calc(10px + env(safe-area-inset-top)) 12px 10px 16px;
+  background:rgba(11,11,13,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid rgba(212,175,55,.16)}
+.v-brand{display:flex;align-items:center;gap:8px;min-width:0}
+.v-brand-icon{width:30px;height:30px;color:var(--gold-bright);display:flex;align-items:center;justify-content:center;flex:none;
+  filter:drop-shadow(0 0 8px rgba(232,197,90,.45))}
+.v-brand-icon .ico{width:28px;height:28px}
+.v-brand h1{
+  margin:0;font-family:var(--font-serif);font-size:22px;font-weight:800;letter-spacing:.06em;white-space:nowrap;
+  background:linear-gradient(118deg,#C9A22D 0%,#E8C55A 30%,#FFF0B8 52%,#E8C55A 74%,#C9A22D 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+}
+.count-badge{font-size:11.5px;font-weight:800;color:#0E0C06;background:linear-gradient(135deg,#F3D882,#D4AF37);
+  padding:4px 9px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 8px rgba(212,175,55,.30);flex:none;letter-spacing:.01em}
+.v-actions{display:flex;gap:6px;flex:none}
+.h-btn{min-height:44px;min-width:44px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  background:#151519;border:1px solid rgba(212,175,55,.28);border-radius:12px;color:var(--gold-bright);
+  font-size:12.5px;font-weight:700;letter-spacing:.01em;white-space:nowrap;transition:background .15s,border-color .15s,transform .1s}
+.h-btn .ico{width:15px;height:15px}
+.h-btn:hover{background:#1D1D22;border-color:rgba(232,197,90,.5)}
+.h-btn:active{transform:scale(.95)}
+.h-btn:focus-visible{outline:2px solid var(--gold-bright);outline-offset:2px}
+
+.v-controls{padding:14px 16px 4px}
+.search-box{position:relative}
+.search-box>.ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:#B79B4C;pointer-events:none}
+#search-input{width:100%;height:50px;padding:0 14px 0 42px;background:#121216;border:1.5px solid rgba(212,175,55,.24);
+  border-radius:14px;color:var(--dark-text);font-size:16px;outline:none;transition:border-color .15s,box-shadow .15s;
+  -webkit-appearance:none;appearance:none}
+#search-input::placeholder{color:#776F5C}
+#search-input:focus{border-color:rgba(232,197,90,.7);box-shadow:0 0 0 3.5px rgba(232,197,90,.12)}
+#search-input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none;width:18px;height:18px;
+  background:radial-gradient(circle,#B79B4C 0%,#B79B4C 55%,transparent 60%);mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6l12 12M18 6L6 18' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") center/16px 16px no-repeat;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 6l12 12M18 6L6 18' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") center/16px 16px no-repeat;cursor:pointer}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:12px -16px 0;padding:2px 16px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:44px;min-width:44px;padding:0 16px;border-radius:999px;background:#151519;
+  border:1px solid rgba(212,175,55,.26);color:#CFC5AC;font-size:13.5px;font-weight:600;white-space:nowrap;transition:all .15s}
+.chip.active{background:linear-gradient(135deg,#F3D882,#D4AF37);color:#1B1404;border-color:transparent;font-weight:800;
+  box-shadow:0 4px 14px rgba(212,175,55,.30)}
+.chip:focus-visible{outline:2px solid var(--gold-bright);outline-offset:2px}
+.list-summary{margin:10px 18px 0;font-size:12px;color:#A79E89;letter-spacing:.01em}
+.account-list{padding:12px 16px 8px;display:flex;flex-direction:column;gap:12px}
+
+.card{background:linear-gradient(180deg,#17171C 0%,#131317 100%);border:1px solid rgba(212,175,55,.28);
+  border-radius:18px;padding:12px 12px 8px 14px;position:relative;
+  box-shadow:0 8px 22px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.03)}
+.card-head{display:flex;align-items:center;gap:10px}
+.mono{width:42px;height:42px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-serif);font-size:19px;font-weight:800;color:var(--gold-bright);
+  background:linear-gradient(145deg,rgba(232,197,90,.20),rgba(184,142,40,.06));border:1px solid rgba(212,175,55,.45);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10);text-shadow:0 0 12px rgba(232,197,90,.35)}
+.card-title{flex:1;min-width:0}
+.site-row{display:flex;align-items:center;gap:7px;min-width:0}
+.site-name{margin:0;font-size:16.5px;font-weight:800;color:#FBF7EA;letter-spacing:-.005em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.card-meta{margin:3px 0 0;font-size:11.5px;color:#948B76;letter-spacing:.01em}
+.card-tools{display:flex;flex:none;margin:-2px -2px -2px 0}
+.card .icon-btn{color:#D6B45A}
+.card .icon-btn.danger{color:#C9896C}
+.badge{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;letter-spacing:.01em;white-space:nowrap;line-height:1.55;flex:none}
+.badge.general{background:rgba(232,197,90,.13);color:var(--gold-bright);border:1px solid rgba(232,197,90,.4)}
+.badge.kakao{background:#FEE500;color:#1B1B1B}
+.badge.naver{background:#03C75A;color:#FFFFFF}
+.badge.google{background:#FFFFFF;color:#1F1F1F}
+.badge.apple{background:#F2F2F4;color:#111114}
+
+.card-rows{margin-top:6px;border-top:1px solid rgba(212,175,55,.12);padding-top:4px}
+.row{display:flex;align-items:center;gap:4px;min-height:44px;padding-right:2px}
+.row-label{flex:none;width:52px;font-size:11.5px;font-weight:700;color:#B79B4C;letter-spacing:.01em}
+.row-value{flex:1;min-width:0;font-size:14px;color:#EFE8D6;overflow-wrap:anywhere;word-break:break-all;line-height:1.4;padding:1px 0}
+.pw-value{letter-spacing:.14em;color:#DCD2B8}
+.pw-value.revealed{letter-spacing:0;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:14px;color:#FFE9A8}
+.pw-value.empty{color:#7A725F;font-size:12.5px;letter-spacing:0}
+.memo-row{align-items:flex-start;padding-top:9px;margin-top:-2px;border-top:1px dashed rgba(212,175,55,.14);min-height:40px}
+.memo-row .row-label{padding-top:2px}
+.memo-value{color:#C9C0AB;font-size:13px;white-space:pre-wrap}
+
+.fab{position:fixed;right:18px;bottom:calc(20px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;
+  border:0;background:linear-gradient(140deg,#FBE7A1 0%,#E8C55A 35%,#C99F2E 100%);color:#1B1404;
+  display:flex;align-items:center;justify-content:center;z-index:25;
+  box-shadow:0 10px 26px rgba(212,175,55,.42),0 2px 6px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.65);
+  transition:transform .14s ease}
+.fab svg{width:26px;height:26px;stroke-width:2.4}
+.fab:active{transform:scale(.93)}
+.fab:focus-visible{outline:2px solid #FFF0B8;outline-offset:3px}
+
+.empty{text-align:center;padding:52px 20px 30px;color:#948B76;display:flex;flex-direction:column;align-items:center;gap:6px}
+.empty-icon{width:76px;height:76px;color:rgba(232,197,90,.55);margin-bottom:8px;filter:drop-shadow(0 6px 18px rgba(232,197,90,.22))}
+.empty-icon svg{width:100%;height:100%;display:block}
+.empty-title{font-size:16px;font-weight:700;color:#DCD2B8}
+.empty-desc{font-size:13px;line-height:1.55}
+
+/* ============시트 / 다이얼로그 / 토스트 ============ */
+.overlay{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;
+  background:rgba(0,0,0,.62);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);animation:fadeIn .2s ease}
+.sheet{width:100%;max-width:480px;max-height:92dvh;overflow-y:auto;overscroll-behavior:contain;
+  background:linear-gradient(180deg,#17171C 0%,#111114 100%);border:1px solid rgba(212,175,55,.32);border-bottom:0;
+  border-radius:24px 24px 0 0;padding:14px 18px calc(20px + env(safe-area-inset-bottom));
+  box-shadow:0 -18px 50px rgba(0,0,0,.55);animation:sheetUp .3s cubic-bezier(.2,.85,.25,1)}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.sheet::before{content:"";display:block;width:42px;height:4px;border-radius:999px;background:rgba(212,175,55,.35);margin:0 auto 10px}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.sheet-head h2{margin:0;font-size:19px;font-weight:800;color:#FBF7EA;letter-spacing:-.01em}
+.sheet-head .icon-btn{color:#B9A368;margin-right:-8px;min-width:44px}
+.sheet-head .icon-btn svg{width:22px;height:22px}
+.sheet .field{background:#0F0F12;border:1.5px solid rgba(212,175,55,.24);color:var(--dark-text)}
+.sheet .field::placeholder{color:#6E6654}
+.sheet .field:focus{border-color:var(--gold-bright);box-shadow:0 0 0 3.5px rgba(232,197,90,.14)}
+.sheet .field-label{color:#C9B37A;margin:14px 0 6px}
+.sheet .pw-field .icon-btn{color:#B9A368}
+.field-group{margin-top:14px}
+.field-group .field-label{margin:0 0 7px}
+.choice-row{display:flex;flex-wrap:wrap;gap:7px}
+.choice{min-height:44px;padding:0 13px;border-radius:12px;background:#0F0F13;border:1.5px solid rgba(212,175,55,.24);
+  color:#CFC5AC;font-size:13px;font-weight:600;transition:all .15s;white-space:nowrap}
+.choice.active{background:linear-gradient(135deg,#F3D882,#D4AF37);color:#1B1404;border-color:transparent;font-weight:800;
+  box-shadow:0 3px 12px rgba(212,175,55,.28)}
+.choice:focus-visible{outline:2px solid var(--gold-bright);outline-offset:2px}
+.opt{font-weight:500;color:#8E856F;font-size:11.5px}
+.sheet .field-hint{color:#8E856F;margin-top:8px}
+.sheet-actions{display:grid;grid-template-columns:1fr 1.5fr;gap:10px;margin-top:20px}
+.sheet-actions .btn{min-height:52px}
+.dim{color:#6E6654}
+
+.dialog-overlay{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;
+  padding:24px 20px;background:rgba(0,0,0,.66);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);animation:fadeIn .18s ease}
+.dialog{width:100%;max-width:340px;background:linear-gradient(180deg,#19191E 0%,#121216 100%);
+  border:1px solid rgba(212,175,55,.35);border-radius:20px;padding:22px 20px 18px;color:var(--dark-text);
+  box-shadow:0 24px 60px rgba(0,0,0,.6);animation:dialogPop .22s cubic-bezier(.2,.9,.3,1.12)}
+@keyframes dialogPop{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+.dialog h3{margin:0 0 8px;font-size:17.5px;font-weight:800;color:#FBF7EA;letter-spacing:-.01em}
+.dialog p{margin:0;font-size:13.5px;line-height:1.62;color:#BEB6A2;white-space:pre-line}
+.dialog-actions{display:flex;gap:10px;margin-top:20px}
+.dialog-actions .btn{flex:1;min-height:48px}
+
+.mng-section{padding:16px 0 18px;border-top:1px solid rgba(212,175,55,.14)}
+.mng-section h3{margin:0 0 6px;font-size:15px;font-weight:800;color:#F0E6CC}
+.mng-desc{margin:0 0 12px;font-size:12.5px;line-height:1.55;color:#A79E89}
+.mng-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn-gold.full{width:100%;margin-top:14px}
+.danger-zone{border-top-color:rgba(255,110,100,.18)}
+.mng-foot{margin:4px 0;padding:12px 14px;background:rgba(212,175,55,.06);border:1px solid rgba(212,175,55,.16);
+  border-radius:12px;font-size:11.5px;color:#968D76;line-height:1.55;text-align:center}
+
+#toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,14px);opacity:0;pointer-events:none;z-index:90;
+  background:#1A1A1F;border:1px solid rgba(232,197,90,.55);color:#F5EED8;padding:11px 18px;border-radius:999px;
+  font-size:13.5px;font-weight:600;letter-spacing:.01em;box-shadow:0 12px 32px rgba(0,0,0,.5);max-width:calc(100vw - 40px);
+  text-align:center;transition:opacity .22s ease,transform .22s ease;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.dark{background:#1A1A1F}
+#toast.light{background:#2B2414;border-color:rgba(243,216,130,.6);color:#FFF3CE}
+
+.noscript{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:#FAF8F3;color:#2B2414;text-align:center;font-size:15px;z-index:100}
+@media (max-width:350px){
+  .v-brand h1{font-size:20px}
+  .h-btn{padding:0 8px;font-size:12px}
+  .lock-title{font-size:31px}
+}
+</style>
+</head>
+<body data-screen="lock">
+
+<noscript><div class="noscript">내 금고를 사용하려면 자바스크립트를 켜 주세요.</div></noscript>
+
+<!-- ============================ 잠금 화면 : 화이트 × 골드 ============================ -->
+<main id="screen-lock" class="screen lock-screen">
+  <div class="lock-inner" id="lock-inner">
+    <header class="lock-brand">
+      <div class="lock-emblem" aria-hidden="true"><span class="ico" data-icon="vault"></span></div>
+      <h1 class="lock-title">내 금고</h1>
+      <div class="lock-flourish" aria-hidden="true"><span></span><i>◆</i><span></span></div>
+      <p class="lock-sub">소중한 아이디와 비밀번호를 안전하게</p>
+    </header>
+
+    <div class="vault-stage" id="vault-stage">
+      <div class="vault-aura" aria-hidden="true"></div>
+      <div class="vault-interior" aria-hidden="true"></div>
+      <button type="button" id="vault-door-btn" class="vault-door-btn" aria-label="금고 문 열기">
+        <svg id="vault-svg" viewBox="0 0 320 320" role="img" aria-label="금고 문">
+          <defs>
+            <radialGradient id="vRim" cx="35%" cy="28%" r="82%">
+              <stop offset="0" stop-color="#FFF8DE"/>
+              <stop offset=".3" stop-color="#F3DC96"/>
+              <stop offset=".58" stop-color="#D4AF37"/>
+              <stop offset=".82" stop-color="#B88E28"/>
+              <stop offset="1" stop-color="#8B6A1D"/>
+            </radialGradient>
+            <radialGradient id="vFace" cx="38%" cy="30%" r="80%">
+              <stop offset="0" stop-color="#FFF6D8"/>
+              <stop offset=".38" stop-color="#F0D88E"/>
+              <stop offset=".7" stop-color="#D9B44A"/>
+              <stop offset=".92" stop-color="#C39B33"/>
+              <stop offset="1" stop-color="#A9852A"/>
+            </radialGradient>
+            <radialGradient id="vRecess" cx="50%" cy="42%" r="65%">
+              <stop offset="0" stop-color="#FFF1C2"/>
+              <stop offset=".45" stop-color="#E7C86E"/>
+              <stop offset=".8" stop-color="#C89F38"/>
+              <stop offset="1" stop-color="#9C7A24"/>
+            </radialGradient>
+            <radialGradient id="vDial" cx="40%" cy="32%" r="78%">
+              <stop offset="0" stop-color="#FFFBE9"/>
+              <stop offset=".5" stop-color="#F4E0A0"/>
+              <stop offset=".85" stop-color="#D8B44C"/>
+              <stop offset="1" stop-color="#B18B2B"/>
+            </radialGradient>
+            <linearGradient id="vHandle" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#FFF4CC"/>
+              <stop offset=".35" stop-color="#EBCB6C"/>
+              <stop offset=".7" stop-color="#C69E36"/>
+              <stop offset="1" stop-color="#8F6F20"/>
+            </linearGradient>
+            <radialGradient id="vHub" cx="38%" cy="32%" r="75%">
+              <stop offset="0" stop-color="#FFF8DC"/>
+              <stop offset=".45" stop-color="#E9C965"/>
+              <stop offset=".85" stop-color="#B48C2A"/>
+              <stop offset="1" stop-color="#84651B"/>
+            </radialGradient>
+            <radialGradient id="vRivet" cx="35%" cy="30%" r="75%">
+              <stop offset="0" stop-color="#FFFBE8"/>
+              <stop offset=".45" stop-color="#E5C25C"/>
+              <stop offset="1" stop-color="#9D7B24"/>
+            </radialGradient>
+            <linearGradient id="vHinge" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#9E7C24"/>
+              <stop offset=".35" stop-color="#F1D98F"/>
+              <stop offset=".6" stop-color="#D4AF37"/>
+              <stop offset="1" stop-color="#8E6E1F"/>
+            </linearGradient>
+            <filter id="vShadow" x="-20%" y="-20%" width="140%" height="150%">
+              <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#B8901F" flood-opacity=".32"/>
+            </filter>
+            <filter id="vInnerShadow" x="-40%" y="-40%" width="180%" height="180%">
+              <feDropShadow dx="0" dy="2" stdDeviation="2.2" flood-color="#6E5312" flood-opacity=".45"/>
+            </filter>
+            <filter id="vBlur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter>
+          </defs>
+          <g filter="url(#vShadow)">
+            <!-- 외곽 림 -->
+            <circle cx="160" cy="160" r="140" fill="url(#vRim)"/>
+            <circle cx="160" cy="160" r="140" fill="none" stroke="#8B6A1D" stroke-opacity=".55" stroke-width="1.5"/>
+            <circle cx="160" cy="160" r="131.5" fill="none" stroke="#FFF7DB" stroke-opacity=".55" stroke-width="1.5"/>
+            <!-- 문짝 표면 -->
+            <circle cx="160" cy="160" r="128" fill="url(#vFace)"/>
+            <circle cx="160" cy="160" r="128" fill="none" stroke="#A27F25" stroke-opacity=".6" stroke-width="1"/>
+            <path d="M 80 118 A 104 104 0 0 1 176 56" fill="none" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="6" stroke-linecap="round" filter="url(#vBlur)"/>
+            <!-- 리벳 (JS로 생성) -->
+            <g id="vault-rivets"></g>
+            <!-- 홈 -->
+            <circle cx="160" cy="160" r="103" fill="none" stroke="#9E7C24" stroke-opacity=".55" stroke-width="2"/>
+            <circle cx="160" cy="160" r="100.5" fill="none" stroke="#FFF7DB" stroke-opacity=".45" stroke-width="1"/>
+            <!-- 움푹 들어간 문자판 -->
+            <circle cx="160" cy="160" r="82" fill="url(#vRecess)" filter="url(#vInnerShadow)"/>
+            <circle cx="160" cy="160" r="82" fill="none" stroke="#8F6F20" stroke-opacity=".5" stroke-width="1.2"/>
+            <!-- 회전 다이얼 (JS로 눈금 생성) -->
+            <g id="vault-dial">
+              <circle cx="160" cy="160" r="58" fill="url(#vDial)" stroke="#8F6F20" stroke-width="1.5"/>
+              <circle cx="160" cy="160" r="55" fill="none" stroke="#FFF7DB" stroke-opacity=".55" stroke-width="1"/>
+              <g id="dial-ticks"></g>
+              <g id="dial-nums"></g>
+            </g>
+            <!-- 손잡이 바퀴 (JS로 생성) -->
+            <g id="vault-handle"></g>
+            <!-- 중심 허브 -->
+            <circle cx="160" cy="160" r="20" fill="url(#vHub)" stroke="#8F6F20" stroke-width="1.2"/>
+            <circle cx="160" cy="160" r="9" fill="url(#vRivet)" stroke="#8F6F20" stroke-width=".8"/>
+            <circle cx="157" cy="156" r="2.6" fill="#FFFDF2" fill-opacity=".85"/>
+            <!-- 경첩 -->
+            <g>
+              <rect x="290" y="76" width="20" height="60" rx="8" fill="url(#vHinge)" stroke="#7E6118" stroke-width="1"/>
+              <rect x="290" y="184" width="20" height="60" rx="8" fill="url(#vHinge)" stroke="#7E6118" stroke-width="1"/>
+              <line x1="291" y1="92" x2="309" y2="92" stroke="#7E6118" stroke-opacity=".55" stroke-width="1.2"/>
+              <line x1="291" y1="120" x2="309" y2="120" stroke="#7E6118" stroke-opacity=".55" stroke-width="1.2"/>
+              <line x1="291" y1="200" x2="309" y2="200" stroke="#7E6118" stroke-opacity=".55" stroke-width="1.2"/>
+              <line x1="291" y1="228" x2="309" y2="228" stroke="#7E6118" stroke-opacity=".55" stroke-width="1.2"/>
+              <circle cx="300" cy="84" r="2.4" fill="#FFF6D8"/><circle cx="300" cy="128" r="2.4" fill="#FFF6D8"/>
+              <circle cx="300" cy="192" r="2.4" fill="#FFF6D8"/><circle cx="300" cy="236" r="2.4" fill="#FFF6D8"/>
+            </g>
+          </g>
+        </svg>
+      </button>
+    </div>
+
+    <p class="lock-heading">금고를 열려면 눌러 주세요</p>
+    <p class="lock-hint" id="lock-hint">마스터 비밀번호로 안전하게 잠겨 있어요</p>
+    <p class="lock-notice" id="lock-notice" role="status" hidden></p>
+
+    <button type="button" id="btn-open-vault" class="btn btn-open">금고 열기</button>
+    <p class="lock-foot"><span class="ico" data-icon="lock" aria-hidden="true"></span>모든 데이터는 이 기기에만 암호화되어 저장됩니다</p>
+  </div>
+
+  <!-- 마스터 비밀번호 오버레이 -->
+  <div id="pin-overlay" class="pin-overlay" hidden>
+    <div class="pin-card" id="pin-card" role="dialog" aria-modal="true" aria-label="마스터 비밀번호">
+      <button type="button" id="pin-close" class="icon-btn pin-close" aria-label="닫기"><span class="ico" data-icon="close"></span></button>
+      <div class="pin-icon" aria-hidden="true"><span class="ico" data-icon="vault"></span></div>
+
+      <form id="setup-form" novalidate hidden>
+        <h2>마스터 비밀번호 설정</h2>
+        <p class="pin-desc">금고를 처음 사용합니다.<br>잊지 않을 마스터 비밀번호를 설정해 주세요.</p>
+        <label class="field-label" for="setup-pw1">새 비밀번호</label>
+        <div class="pw-field">
+          <input id="setup-pw1" class="field" type="password" inputmode="text" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="4자 이상 입력" maxlength="128">
+          <button type="button" id="setup-eye1" class="icon-btn" aria-label="비밀번호 보기" aria-pressed="false"><span class="ico" data-icon="eye"></span></button>
+        </div>
+        <label class="field-label" for="setup-pw2">비밀번호 확인</label>
+        <div class="pw-field">
+          <input id="setup-pw2" class="field" type="password" inputmode="text" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="다시 한 번 입력" maxlength="128">
+          <button type="button" id="setup-eye2" class="icon-btn" aria-label="비밀번호 보기" aria-pressed="false"><span class="ico" data-icon="eye"></span></button>
+        </div>
+        <p class="field-hint">이 비밀번호는 어디에도 저장되지 않습니다. 잊으면 되찾을 수 없어요.</p>
+        <p id="setup-error" class="form-error" role="alert" hidden></p>
+        <div class="pin-actions">
+          <button type="button" id="setup-cancel" class="btn btn-light-ghost">취소</button>
+          <button type="submit" id="setup-submit" class="btn">설정하고 금고 열기</button>
+        </div>
+      </form>
+
+      <form id="unlock-form" novalidate hidden>
+        <h2>마스터 비밀번호</h2>
+        <p class="pin-desc">설정한 마스터 비밀번호를 입력해<br>금고를 열어 주세요.</p>
+        <label class="field-label" for="unlock-pw">마스터 비밀번호</label>
+        <div class="pw-field">
+          <input id="unlock-pw" class="field" type="password" inputmode="text" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="마스터 비밀번호 입력" maxlength="128">
+          <button type="button" id="unlock-eye" class="icon-btn" aria-label="비밀번호 보기" aria-pressed="false"><span class="ico" data-icon="eye"></span></button>
+        </div>
+        <p id="unlock-error" class="form-error" role="alert" hidden></p>
+        <div class="pin-actions">
+          <button type="button" id="unlock-cancel" class="btn btn-light-ghost">취소</button>
+          <button type="submit" id="unlock-submit" class="btn">금고 열기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
+
+<!-- ============================ 목록 화면 : 블랙 × 골드 ============================ -->
+<main id="screen-vault" class="screen vault-screen" hidden>
+  <header class="v-top">
+    <div class="v-brand">
+      <span class="v-brand-icon" aria-hidden="true"><span class="ico" data-icon="vault"></span></span>
+      <h1>내 금고</h1>
+      <span id="count-badge" class="count-badge">총 0개</span>
+    </div>
+    <div class="v-actions">
+      <button type="button" id="btn-lock" class="h-btn"><span class="ico" data-icon="lock"></span><span>잠금</span></button>
+      <button type="button" id="btn-manage" class="h-btn"><span class="ico" data-icon="gear"></span><span>관리</span></button>
+    </div>
+  </header>
+
+  <section class="v-controls">
+    <div class="search-box">
+      <span class="ico" data-icon="search" aria-hidden="true"></span>
+      <input id="search-input" type="search" placeholder="사이트명, 아이디, 메모 검색" aria-label="검색" autocomplete="off" enterkeyhint="search">
+    </div>
+    <div class="chips" id="category-chips" role="tablist" aria-label="카테고리 필터">
+      <button type="button" class="chip active" role="tab" aria-selected="true" data-cat="전체">전체</button>
+      <button type="button" class="chip" role="tab" aria-selected="false" data-cat="포털·SNS">포털·SNS</button>
+      <button type="button" class="chip" role="tab" aria-selected="false" data-cat="쇼핑">쇼핑</button>
+      <button type="button" class="chip" role="tab" aria-selected="false" data-cat="금융">금융</button>
+      <button type="button" class="chip" role="tab" aria-selected="false" data-cat="업무·기타">업무·기타</button>
+    </div>
+  </section>
+
+  <p id="list-summary" class="list-summary" hidden></p>
+  <section id="account-list" class="account-list" aria-live="polite"></section>
+
+  <button type="button" id="fab-add" class="fab" aria-label="계정 추가"><span class="ico" data-icon="plus"></span></button>
+
+  <!-- 계정 추가/수정 시트 -->
+  <div id="sheet-account" class="overlay" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="acc-title">
+      <div class="sheet-head">
+        <h2 id="acc-title">계정 추가</h2>
+        <button type="button" id="acc-close" class="icon-btn" aria-label="닫기"><span class="ico" data-icon="close"></span></button>
+      </div>
+      <form id="acc-form" novalidate>
+        <label class="field-label" for="acc-site">사이트명</label>
+        <input id="acc-site" class="field" type="text" placeholder="예: 네이버" maxlength="40" autocomplete="off" enterkeyhint="next">
+        <div class="field-group">
+          <span class="field-label" id="acc-cat-label">카테고리</span>
+          <div id="acc-cats" class="choice-row" role="group" aria-labelledby="acc-cat-label">
+            <button type="button" class="choice" data-cat="포털·SNS">포털·SNS</button>
+            <button type="button" class="choice" data-cat="쇼핑">쇼핑</button>
+            <button type="button" class="choice" data-cat="금융">금융</button>
+            <button type="button" class="choice" data-cat="업무·기타">업무·기타</button>
+          </div>
+        </div>
+        <div class="field-group">
+          <span class="field-label" id="acc-login-label">로그인 방식</span>
+          <div id="acc-logins" class="choice-row" role="group" aria-labelledby="acc-login-label">
+            <button type="button" class="choice" data-login="일반">일반</button>
+            <button type="button" class="choice" data-login="카카오">카카오</button>
+            <button type="button" class="choice" data-login="네이버">네이버</button>
+            <button type="button" class="choice" data-login="구글">구글</button>
+            <button type="button" class="choice" data-login="애플">애플</button>
+          </div>
+        </div>
+        <p id="acc-social-hint" class="field-hint" hidden>카카오·네이버 등 소셜 로그인은 비밀번호 없이 메모만 남겨도 됩니다.</p>
+        <label class="field-label" for="acc-username">아이디</label>
+        <input id="acc-username" class="field" type="text" placeholder="이메일 또는 아이디" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="next">
+        <label class="field-label" for="acc-password" id="acc-password-label">비밀번호</label>
+        <div class="pw-field">
+          <input id="acc-password" class="field" type="password" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="비밀번호 입력" maxlength="128" enterkeyhint="next">
+          <button type="button" id="acc-pw-eye" class="icon-btn" aria-label="비밀번호 보기" aria-pressed="false"><span class="ico" data-icon="eye"></span></button>
+        </div>
+        <label class="field-label" for="acc-memo">메모 <span class="opt">(선택)</span></label>
+        <textarea id="acc-memo" class="field textarea" rows="2" placeholder="예: 카카오 간편로그인 / 2027년 만료" maxlength="200"></textarea>
+        <p id="acc-error" class="form-error dark" role="alert" hidden></p>
+        <div class="sheet-actions">
+          <button type="button" id="acc-cancel" class="btn btn-dark-ghost">취소</button>
+          <button type="submit" id="acc-save" class="btn">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 관리/백업 시트 -->
+  <div id="sheet-manage" class="overlay" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mng-title">
+      <div class="sheet-head">
+        <h2 id="mng-title">관리</h2>
+        <button type="button" id="mng-close" class="icon-btn" aria-label="닫기"><span class="ico" data-icon="close"></span></button>
+      </div>
+
+      <section class="mng-section">
+        <h3>암호화 백업</h3>
+        <p class="mng-desc">모든 계정은 마스터 비밀번호로 암호화되어 저장됩니다. 파일로 내보내 다른 기기에 복원할 수 있어요.</p>
+        <div class="mng-row">
+          <button type="button" id="btn-export" class="btn btn-outline-gold"><span class="ico" data-icon="download"></span><span>백업 내보내기</span></button>
+          <button type="button" id="btn-import" class="btn btn-outline-gold"><span class="ico" data-icon="upload"></span><span>백업 불러오기</span></button>
+        </div>
+      </section>
+
+      <section class="mng-section">
+        <h3>마스터 비밀번호 변경</h3>
+        <p class="mng-desc">기존 비밀번호를 확인한 뒤 새 비밀번호로 다시 암호화합니다.</p>
+        <label class="field-label" for="chg-current">현재 비밀번호</label>
+        <input id="chg-current" class="field" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="현재 마스터 비밀번호">
+        <label class="field-label" for="chg-new">새 비밀번호</label>
+        <input id="chg-new" class="field" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="4자 이상">
+        <label class="field-label" for="chg-new2">새 비밀번호 확인</label>
+        <input id="chg-new2" class="field" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false" placeholder="새 비밀번호 다시 입력">
+        <p id="chg-error" class="form-error dark" role="alert" hidden></p>
+        <button type="button" id="btn-change-pw" class="btn btn-gold full">마스터 비밀번호 변경</button>
+      </section>
+
+      <section class="mng-section danger-zone">
+        <h3>금고 전체 초기화</h3>
+        <p class="mng-desc">저장된 모든 계정과 마스터 비밀번호가 이 기기에서 삭제됩니다.</p>
+        <button type="button" id="btn-reset" class="btn btn-danger">금고 초기화</button>
+      </section>
+
+      <p class="mng-foot">모든 데이터는 이 기기의 저장소에만 암호화되어 보관되며 어디로도 전송되지 않습니다. 마스터 비밀번호를 잊으면 복구할 수 없습니다.</p>
+    </div>
+  </div>
+</main>
+
+<!-- 확인 다이얼로그 -->
+<div id="dialog" class="overlay dialog-overlay" hidden>
+  <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="dialog-message">
+    <h3 id="dialog-title">확인</h3>
+    <p id="dialog-message"></p>
+    <div class="dialog-actions">
+      <button type="button" id="dialog-cancel" class="btn btn-dark-ghost">취소</button>
+      <button type="button" id="dialog-confirm" class="btn">확인</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="import-file" accept=".json,application/json" hidden>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ==================== 상수 ==================== */
+const STORAGE_KEY = 'pw_vault_v1';
+const KDF_ITERATIONS = 250000;
+const APP_ID = 'naegeumgo-vault';
+const CATEGORIES = ['포털·SNS','쇼핑','금융','업무·기타'];
+const LOGIN_TYPES = ['일반','카카오','네이버','구글','애플'];
+const LOGIN_CLASS = {'일반':'general','카카오':'kakao','네이버':'naver','구글':'google','애플':'apple'};
+const MASK = '••••••••';
+
+const enc = new TextEncoder();
+const dec = new TextDecoder();
+
+/* ==================== 상태 ==================== */
+const state = {
+  key: null,
+  salt: null,
+  iterations: 0,
+  accounts: [],
+  editingId: null,
+  revealed: new Set(),
+  filter: '전체',
+  query: '',
+  unlocking: false,
+  accCategory: '포털·SNS',
+  accLoginType: '일반'
+};
+let pendingImportRaw = null;
+let toastTimer = null;
+let dialogHandlers = null;
+
+/* ==================== 아이콘 ==================== */
+const svgOpen = (vb, extra) => '<svg viewBox="0 0 ' + vb + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + (extra || '') + '>';
+const ICONS = {
+  eye: svgOpen('24 24') + '<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>',
+  eyeoff: svgOpen('24 24') + '<path d="M3 3l18 18"/><path d="M10.6 5.6c.5-.1 1-.2 1.4-.2 6.4 0 10 6.5 10 6.5a17.6 17.6 0 0 1-3 3.8"/><path d="M6.3 6.9A17.4 17.4 0 0 0 2 12s3.6 6.5 10 6.5c1.6 0 3-.4 4.2-.9"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>',
+  copy: svgOpen('24 24') + '<rect x="8" y="8" width="12" height="12" rx="2.2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
+  edit: svgOpen('24 24') + '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+  trash: svgOpen('24 24') + '<path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 1.8H8A2 2 0 0 1 6 20L5 6"/><path d="M10 11v6M14 11v6"/></svg>',
+  search: svgOpen('24 24') + '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>',
+  lock: svgOpen('24 24') + '<rect x="4" y="11" width="16" height="10" rx="2.2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1.1" fill="currentColor" stroke="none"/></svg>',
+  gear: svgOpen('24 24') + '<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>',
+  plus: svgOpen('24 24') + '<path d="M12 5v14M5 12h14"/></svg>',
+  close: svgOpen('24 24') + '<path d="M6 6l12 12M18 6L6 18"/></svg>',
+  download: svgOpen('24 24') + '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>',
+  upload: svgOpen('24 24') + '<path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M4 19h16"/></svg>',
+  vault: svgOpen('24 24') + '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="4"/><path d="M12 8V6.4M12 17.6V16M8 12H6.4M17.6 12H16"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg>'
+};
+
+/* ==================== 유틸 ==================== */
+function $(sel){ return document.querySelector(sel); }
+function $all(sel){ return Array.from(document.querySelectorAll(sel)); }
+
+function b64(bytes){
+  const u = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  let s = '';
+  for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+function unb64(str){
+  const bin = atob(str);
+  const u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return u;
+}
+function uid(){
+  const b = crypto.getRandomValues(new Uint8Array(8));
+  return Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+}
+function el(tag, attrs, ...kids){
+  const n = document.createElement(tag);
+  if (attrs) {
+    for (const k of Object.keys(attrs)) {
+      const v = attrs[k];
+      if (v == null || v === false) continue;
+      if (k === 'class') n.className = v;
+      else if (k === 'text') n.textContent = v;
+      else if (k === 'html') n.innerHTML = v;
+      else if (k.startsWith('on') && typeof v === 'function') n.addEventListener(k.slice(2), v);
+      else if (v === true) n.setAttribute(k, '');
+      else n.setAttribute(k, v);
+    }
+  }
+  for (const kid of kids.flat()) {
+    if (kid == null || kid === false) continue;
+    n.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  }
+  return n;
+}
+function showToast(msg, tone){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.toggle('dark', tone !== 'light');
+  t.classList.toggle('light', tone === 'light');
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2300);
+}
+function shakeEl(node){
+  if (!node || !node.animate) return;
+  node.animate([
+    {transform:'translateX(0)'},{transform:'translateX(-7px)'},{transform:'translateX(6px)'},
+    {transform:'translateX(-4px)'},{transform:'translateX(3px)'},{transform:'translateX(0)'}
+  ], {duration:380, easing:'ease'});
+}
+function showError(sel, msg){
+  const n = typeof sel === 'string' ? $(sel) : sel;
+  n.textContent = msg;
+  n.hidden = false;
+}
+function hideError(sel){
+  const n = typeof sel === 'string' ? $(sel) : sel;
+  n.hidden = true;
+  n.textContent = '';
+}
+function setBusy(btn, busy, busyText){
+  if (busy) {
+    if (!btn.dataset.idle) btn.dataset.idle = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = busyText;
+    btn.setAttribute('aria-busy', 'true');
+  } else {
+    btn.disabled = false;
+    if (btn.dataset.idle) {
+      btn.textContent = btn.dataset.idle;
+      delete btn.dataset.idle;
+    }
+    btn.removeAttribute('aria-busy');
+  }
+}
+function setEyeButton(btn, visible){
+  btn.innerHTML = ICONS[visible ? 'eyeoff' : 'eye'];
+  btn.setAttribute('aria-label', visible ? '비밀번호 숨기기' : '비밀번호 보기');
+  btn.setAttribute('aria-pressed', visible ? 'true' : 'false');
+}
+function updateThemeColor(screen){
+  const meta = $('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', screen === 'vault' ? '#0B0B0D' : '#FAF8F3');
+}
+function syncModalOpen(){
+  const anyOpen = ['#sheet-account', '#sheet-manage', '#dialog', '#pin-overlay']
+    .some(s => { const n = $(s); return n && !n.hidden; });
+  document.body.classList.toggle('modal-open', anyOpen);
+}
+
+/* ==================== 암호화 ==================== */
+async function deriveKey(password, saltBytes, iterations){
+  const base = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name:'PBKDF2', salt: saltBytes, iterations, hash:'SHA-256' },
+    base,
+    { name:'AES-GCM', length:256 },
+    false,
+    ['encrypt','decrypt']
+  );
+}
+function readEnvelope(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const env = JSON.parse(raw);
+    if (!env || env.v !== 1 || typeof env.salt !== 'string' || typeof env.iv !== 'string' || typeof env.ct !== 'string') return null;
+    const iterations = Number(env.iterations);
+    if (!Number.isInteger(iterations) || iterations < 1000 || iterations > 2000000) return null;
+    env.iterations = iterations;
+    return env;
+  } catch (e) { return null; }
+}
+async function saveVault(accounts, key, saltB64, iterations){
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name:'AES-GCM', iv }, key, enc.encode(JSON.stringify({ v:1, accounts })));
+  const env = {
+    v:1, kdf:'PBKDF2-SHA256', iterations,
+    salt: saltB64, iv: b64(iv), ct: b64(ct),
+    updatedAt: new Date().toISOString()
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(env));
+  return env;
+}
+async function decryptEnvelope(env, key){
+  const iv = unb64(env.iv);
+  const ct = unb64(env.ct);
+  const buf = await crypto.subtle.decrypt({ name:'AES-GCM', iv }, key, ct);
+  const text = dec.decode(buf);
+  const obj = JSON.parse(text);
+  if (!obj || !Array.isArray(obj.accounts)) throw new Error('invalid');
+  return obj.accounts;
+}
+function normalizeAccount(a){
+  if (!a || typeof a !== 'object' || typeof a.id !== 'string' || typeof a.site !== 'string') return null;
+  return {
+    id: a.id,
+    site: a.site.slice(0, 80),
+    category: CATEGORIES.includes(a.category) ? a.category : '업무·기타',
+    loginType: LOGIN_TYPES.includes(a.loginType) ? a.loginType : '일반',
+    username: typeof a.username === 'string' ? a.username : '',
+    password: typeof a.password === 'string' ? a.password : '',
+    memo: typeof a.memo === 'string' ? a.memo : '',
+    createdAt: typeof a.createdAt === 'string' ? a.createdAt : new Date().toISOString(),
+    updatedAt: typeof a.updatedAt === 'string' ? a.updatedAt : ''
+  };
+}
+async function persist(){
+  await saveVault(state.accounts, state.key, state.salt, state.iterations);
+}
+
+/* ==================== 금고 문 아트 ==================== */
+function buildVaultArt(){
+  const NS = 'http://www.w3.org/2000/svg';
+  const mk = (tag, attrs) => {
+    const n = document.createElementNS(NS, tag);
+    for (const k of Object.keys(attrs)) n.setAttribute(k, attrs[k]);
+    return n;
+  };
+  // 리벳 16개
+  const rivets = document.getElementById('vault-rivets');
+  for (let i = 0; i < 16; i++) {
+    const ang = (i * 360 / 16) * Math.PI / 180;
+    const cx = 160 + 114.5 * Math.cos(ang);
+    const cy = 160 + 114.5 * Math.sin(ang);
+    const g = mk('g', {});
+    g.append(
+      mk('circle', { cx: cx.toFixed(2), cy: cy.toFixed(2), r: '4.6', fill: 'url(#vRivet)', stroke: '#8B6A1D', 'stroke-width': '0.6' }),
+      mk('circle', { cx: (cx - 1.4).toFixed(2), cy: (cy - 1.5).toFixed(2), r: '1.4', fill: '#FFFCEB', 'fill-opacity': '0.8' })
+    );
+    rivets.append(g);
+  }
+  // 다이얼 눈금 60개 (10개마다 긴 눈금)
+  const ticks = document.getElementById('dial-ticks');
+  for (let i = 0; i < 60; i++) {
+    const deg = i * 6;
+    const major = i % 6 === 0;
+    const ang = deg * Math.PI / 180;
+    const r1 = major ? 43.5 : 49.5;
+    const r2 = 54.5;
+    ticks.append(mk('line', {
+      x1: (160 + r1 * Math.sin(ang)).toFixed(2), y1: (160 - r1 * Math.cos(ang)).toFixed(2),
+      x2: (160 + r2 * Math.sin(ang)).toFixed(2), y2: (160 - r2 * Math.cos(ang)).toFixed(2),
+      stroke: major ? '#6B5212' : '#8A6E26',
+      'stroke-width': major ? '1.6' : '0.9',
+      'stroke-linecap': 'round',
+      'stroke-opacity': major ? '0.9' : '0.62'
+    }));
+  }
+  // 다이얼 숫자 0~90
+  const nums = document.getElementById('dial-nums');
+  for (let i = 0; i < 10; i++) {
+    const ang = (i * 36) * Math.PI / 180;
+    const r = 36.5;
+    const t = mk('text', {
+      x: (160 + r * Math.sin(ang)).toFixed(2), y: (160 - r * Math.cos(ang)).toFixed(2),
+      'text-anchor': 'middle', 'dominant-baseline': 'central',
+      'font-size': '8.6', 'font-weight': '800', 'font-family': 'Arial, sans-serif', fill: '#5E470F'
+    });
+    t.textContent = String(i * 10);
+    nums.append(t);
+  }
+  // 손잡이 바퀴 3개 (60°, 180°, 300°)
+  const handle = document.getElementById('vault-handle');
+  [60, 180, 300].forEach(deg => {
+    const g = mk('g', { transform: 'rotate(' + deg + ' 160 160)' });
+    g.append(
+      mk('rect', { x:'153.5', y:'73', width:'13', height:'64', rx:'6.5', fill:'url(#vHandle)', stroke:'#8B6A1D', 'stroke-width':'0.9', filter:'url(#vInnerShadow)' }),
+      mk('rect', { x:'156', y:'77', width:'3.2', height:'55', rx:'1.6', fill:'#FFFCEB', 'fill-opacity':'0.55' })
+    );
+    handle.append(g);
+  });
+}
+
+/* ==================== 잠금 화면 ==================== */
+function prepareLockScreen(){
+  const env = readEnvelope();
+  $('#lock-hint').textContent = env ? '마스터 비밀번호로 안전하게 잠겨 있어요' : '처음이라면 눌러서 마스터 비밀번호를 설정하세요';
+}
+function setLockNotice(msg){
+  const n = $('#lock-notice');
+  n.textContent = msg || '';
+  n.hidden = !msg;
+}
+function resetPinForms(){
+  const setup = $('#setup-form'), unlock = $('#unlock-form');
+  setup.reset(); unlock.reset();
+  hideError('#setup-error'); hideError('#unlock-error');
+  $('#setup-pw1').type = 'password'; $('#setup-pw2').type = 'password'; $('#unlock-pw').type = 'password';
+  setEyeButton($('#setup-eye1'), false); setEyeButton($('#setup-eye2'), false); setEyeButton($('#unlock-eye'), false);
+  setBusy($('#setup-submit'), false, '설정하고 금고 열기');
+  setBusy($('#unlock-submit'), false, '금고 열기');
+}
+function closePinOverlay(){
+  $('#pin-overlay').hidden = true;
+  syncModalOpen();
+}
+function openPinOverlay(){
+  if (state.unlocking) return;
+  resetPinForms();
+  const env = readEnvelope();
+  $('#setup-form').hidden = !!env;
+  $('#unlock-form').hidden = !env;
+  $('#pin-overlay').hidden = false;
+  syncModalOpen();
+  setTimeout(() => {
+    const target = env ? $('#unlock-pw') : $('#setup-pw1');
+    try { target.focus({ preventScroll: true }); } catch (e) {}
+  }, 80);
+}
+
+async function submitSetup(e){
+  if (e) e.preventDefault();
+  const p1 = $('#setup-pw1').value;
+  const p2 = $('#setup-pw2').value;
+  hideError('#setup-error');
+  if (p1.length < 4) {
+    showError('#setup-error', '마스터 비밀번호는 4자 이상이어야 합니다.');
+    shakeEl($('#pin-card'));
+    return;
+  }
+  if (p1 !== p2) {
+    showError('#setup-error', '비밀번호가 일치하지 않습니다. 다시 확인해 주세요.');
+    shakeEl($('#pin-card'));
+    $('#setup-pw2').focus();
+    return;
+  }
+  setBusy($('#setup-submit'), true, '설정 중…');
+  try {
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const key = await deriveKey(p1, salt, KDF_ITERATIONS);
+    const saltB64 = b64(salt);
+    await saveVault([], key, saltB64, KDF_ITERATIONS);
+    state.key = key; state.salt = saltB64; state.iterations = KDF_ITERATIONS; state.accounts = [];
+    $('#setup-form').reset();
+    closePinOverlay();
+    startUnlockAnimation(enterVault);
+  } catch (err) {
+    showError('#setup-error', '금고를 만드는 중 문제가 발생했습니다. 다시 시도해 주세요.');
+  } finally {
+    setBusy($('#setup-submit'), false, '설정하고 금고 열기');
+  }
+}
+
+async function submitUnlock(e){
+  if (e) e.preventDefault();
+  const env = readEnvelope();
+  if (!env) { closePinOverlay(); openPinOverlay(); return; }
+  const pw = $('#unlock-pw').value;
+  hideError('#unlock-error');
+  if (!pw) {
+    showError('#unlock-error', '마스터 비밀번호를 입력해 주세요.');
+    shakeEl($('#pin-card'));
+    return;
+  }
+  setBusy($('#unlock-submit'), true, '확인 중…');
+  try {
+    const key = await deriveKey(pw, unb64(env.salt), env.iterations);
+    let rawAccounts;
+    try {
+      rawAccounts = await decryptEnvelope(env, key);
+    } catch (decErr) {
+      showError('#unlock-error', '마스터 비밀번호가 올바르지 않습니다.');
+      shakeEl($('#pin-card'));
+      const input = $('#unlock-pw');
+      input.focus();
+      try { input.select(); } catch (e2) {}
+      return;
+    }
+    state.key = key;
+    state.salt = env.salt;
+    state.iterations = env.iterations;
+    state.accounts = rawAccounts.map(normalizeAccount).filter(Boolean);
+    $('#unlock-form').reset();
+    closePinOverlay();
+    startUnlockAnimation(enterVault);
+  } catch (err) {
+    showError('#unlock-error', '금고를 여는 중 문제가 발생했습니다. 다시 시도해 주세요.');
+  } finally {
+    setBusy($('#unlock-submit'), false, '금고 열기');
+  }
+}
+
+function startUnlockAnimation(done){
+  if (state.unlocking) return;
+  state.unlocking = true;
+  const btnOpen = $('#btn-open-vault');
+  const doorBtn = $('#vault-door-btn');
+  btnOpen.disabled = true; btnOpen.textContent = '여는 중…';
+  doorBtn.disabled = true;
+  $('#screen-lock').classList.add('is-opening');
+  $('#vault-stage').classList.add('unlocking');
+  setTimeout(() => {
+    $('#vault-stage').classList.remove('unlocking');
+    $('#screen-lock').classList.remove('is-opening');
+    doorBtn.disabled = false;
+    btnOpen.disabled = false; btnOpen.textContent = '금고 열기';
+    state.unlocking = false;
+    done();
+  }, 580);
+}
+
+function enterVault(){
+  document.body.dataset.screen = 'vault';
+  $('#screen-lock').hidden = true;
+  $('#screen-vault').hidden = false;
+  updateThemeColor('vault');
+  state.revealed.clear();
+  state.query = '';
+  $('#search-input').value = '';
+  state.filter = '전체';
+  syncChips();
+  render();
+  window.scrollTo(0, 0);
+  if (pendingImportRaw) {
+    const raw = pendingImportRaw;
+    pendingImportRaw = null;
+    openManageSheet();
+    handleImportText(raw);
+  }
+}
+
+function lockVault(notice){
+  // 메모리상의 복호화된 목록과 키를 모두 비운다
+  state.key = null;
+  state.salt = null;
+  state.iterations = 0;
+  state.accounts = [];
+  state.editingId = null;
+  state.revealed.clear();
+  state.filter = '전체';
+  state.query = '';
+  state.unlocking = false;
+  state.accCategory = '포털·SNS';
+  state.accLoginType = '일반';
+
+  // 열린 모든 오버레이/시트/다이얼로그 닫기
+  closeAccountSheet();
+  $('#sheet-manage').hidden = true;
+  closeDialog();
+  resetPinForms();
+
+  // 숨겨진 입력 폼과 다이얼로그에 남은 복호화 값도 비운다
+  const accForm = $('#acc-form');
+  if (accForm) accForm.reset();
+  $('#acc-password').type = 'password';
+  setEyeButton($('#acc-pw-eye'), false);
+  hideError('#acc-error');
+  ['#chg-current', '#chg-new', '#chg-new2'].forEach(s => { const n = $(s); if (n) n.value = ''; });
+  hideError('#chg-error');
+  $('#dialog-title').textContent = '확인';
+  $('#dialog-message').textContent = '';
+  $('#acc-title').textContent = '계정 추가';
+
+  // 화면에 렌더링된 계정 정보 제거
+  const list = $('#account-list');
+  if (list) list.replaceChildren();
+  const search = $('#search-input');
+  if (search) search.value = '';
+  const summary = $('#list-summary');
+  if (summary) { summary.hidden = true; summary.textContent = ''; }
+  syncChips();
+
+  // 잠금 화면으로 복귀
+  document.body.dataset.screen = 'lock';
+  $('#screen-vault').hidden = true;
+  $('#screen-lock').hidden = false;
+  updateThemeColor('lock');
+  $('#vault-stage').classList.remove('unlocking');
+  $('#screen-lock').classList.remove('is-opening');
+  $('#vault-door-btn').disabled = false;
+  const btnOpen = $('#btn-open-vault');
+  btnOpen.disabled = false; btnOpen.textContent = '금고 열기';
+  prepareLockScreen();
+  setLockNotice(notice || '');
+  window.scrollTo(0, 0);
+  syncModalOpen();
+}
+
+/* ==================== 목록 렌더링 ==================== */
+function syncChips(){
+  $all('#category-chips .chip').forEach(c => {
+    const active = c.dataset.cat === state.filter;
+    c.classList.toggle('active', active);
+    c.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+}
+function matchesQuery(a, q){
+  if (!q) return true;
+  return [a.site, a.username, a.memo].some(s => String(s || '').toLowerCase().includes(q));
+}
+function render(){
+  const total = state.accounts.length;
+  $('#count-badge').textContent = '총 ' + total + '개';
+  const q = state.query.trim().toLowerCase();
+  const sorted = state.accounts.slice().sort((a, b) => {
+    const ak = (a.updatedAt || a.createdAt || '');
+    const bk = (b.updatedAt || b.createdAt || '');
+    if (bk !== ak) return bk.localeCompare(ak);
+    return (b.createdAt || '').localeCompare(a.createdAt || '');
+  });
+  const filtered = sorted.filter(a =>
+    (state.filter === '전체' || a.category === state.filter) && matchesQuery(a, q)
+  );
+  const summary = $('#list-summary');
+  const filtering = state.filter !== '전체' || q.length > 0;
+  if (filtering) {
+    summary.hidden = false;
+    summary.textContent = (state.filter === '전체' ? '전체' : state.filter) + ' · 검색 결과 ' + filtered.length + '개';
+  } else {
+    summary.hidden = true;
+    summary.textContent = '';
+  }
+  const list = $('#account-list');
+  list.replaceChildren();
+  if (total === 0) {
+    list.append(
+      el('div', { class:'empty' },
+        el('div', { class:'empty-icon', html: ICONS.vault }),
+        el('p', { class:'empty-title', text:'아직 저장한 계정이 없어요' }),
+        el('p', { class:'empty-desc', text:'우측 아래 + 버튼을 눌러 첫 계정을 추가해 보세요.' })
+      )
+    );
+    return;
+  }
+  if (filtered.length === 0) {
+    list.append(
+      el('div', { class:'empty' },
+        el('div', { class:'empty-icon', html: ICONS.search }),
+        el('p', { class:'empty-title', text:'검색 결과가 없어요' }),
+        el('p', { class:'empty-desc', text:'다른 검색어나 카테고리로 다시 찾아보세요.' })
+      )
+    );
+    return;
+  }
+  filtered.forEach(a => list.append(buildCard(a)));
+}
+function buildCard(a){
+  const revealed = state.revealed.has(a.id);
+  const hasPw = !!a.password;
+  const pwText = hasPw ? (revealed ? a.password : MASK) : '비밀번호 없음';
+  const pwClass = 'row-value pw-value' + (revealed ? ' revealed' : '') + (hasPw ? '' : ' empty');
+  const badgeClass = 'badge ' + (LOGIN_CLASS[a.loginType] || 'general');
+
+  const pwRow = el('div', { class:'row' },
+    el('span', { class:'row-label', text:'비밀번호' }),
+    el('span', { class:pwClass, 'data-field':'password', text:pwText }),
+    hasPw ? el('button', {
+      type:'button', class:'icon-btn', 'data-action':'toggle-reveal',
+      'aria-label': revealed ? a.site + ' 비밀번호 숨기기' : a.site + ' 비밀번호 보기',
+      'aria-pressed': revealed ? 'true' : 'false',
+      html: ICONS[revealed ? 'eyeoff' : 'eye']
+    }) : null,
+    hasPw ? el('button', {
+      type:'button', class:'icon-btn', 'data-action':'copy-password',
+      'aria-label': a.site + ' 비밀번호 복사',
+      html: ICONS.copy
+    }) : null
+  );
+
+  const rows = [
+    el('div', { class:'row' },
+      el('span', { class:'row-label', text:'아이디' }),
+      el('span', { class:'row-value', 'data-field':'username', text: a.username || '아이디 없음' }),
+      el('button', { type:'button', class:'icon-btn', 'data-action':'copy-username', 'aria-label': a.site + ' 아이디 복사', html: ICONS.copy })
+    ),
+    pwRow
+  ];
+  if (a.memo) {
+    rows.push(
+      el('div', { class:'row memo-row' },
+        el('span', { class:'row-label', text:'메모' }),
+        el('span', { class:'row-value memo-value', 'data-field':'memo', text: a.memo })
+      )
+    );
+  }
+
+  return el('article', { class:'card', 'data-id': a.id, 'data-category': a.category, 'data-login': a.loginType },
+    el('div', { class:'card-head' },
+      el('div', { class:'mono', 'aria-hidden':'true', text: (a.site.trim().charAt(0) || '?') }),
+      el('div', { class:'card-title' },
+        el('div', { class:'site-row' },
+          el('h2', { class:'site-name', 'data-field':'site', text: a.site }),
+          el('span', { class: badgeClass, 'data-field':'login', text: a.loginType })
+        ),
+        el('p', { class:'card-meta', text: a.category })
+      ),
+      el('div', { class:'card-tools' },
+        el('button', { type:'button', class:'icon-btn', 'data-action':'edit', 'aria-label': a.site + ' 수정', html: ICONS.edit }),
+        el('button', { type:'button', class:'icon-btn danger', 'data-action':'delete', 'aria-label': a.site + ' 삭제', html: ICONS.trash })
+      )
+    ),
+    el('div', { class:'card-rows' }, rows)
+  );
+}
+
+/* ==================== 복사 / 토스트 ==================== */
+async function copyToClipboard(text, okMsg){
+  if (!text) { showToast('복사할 내용이 없습니다.'); return; }
+  let ok = false;
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    }
+  } catch (e) { ok = false; }
+  if (!ok) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      ok = document.execCommand('copy');
+      ta.remove();
+    } catch (e) { ok = false; }
+  }
+  showToast(ok ? okMsg : '복사하지 못했습니다. 길게 눌러 직접 복사해 주세요.');
+}
+
+/* ==================== 계정 시트 ==================== */
+function syncAccountChoices(){
+  $all('#acc-cats .choice').forEach(b => b.classList.toggle('active', b.dataset.cat === state.accCategory));
+  $all('#acc-logins .choice').forEach(b => b.classList.toggle('active', b.dataset.login === state.accLoginType));
+  const social = state.accLoginType !== '일반';
+  $('#acc-social-hint').hidden = !social;
+  $('#acc-password-label').innerHTML = '비밀번호' + (social ? ' <span class="opt">(선택)</span>' : '');
+  $('#acc-password').placeholder = social ? '연동 비밀번호 (없으면 비워 두세요)' : '비밀번호 입력';
+}
+function openAccountSheet(acc){
+  state.editingId = acc ? acc.id : null;
+  $('#acc-title').textContent = acc ? '계정 수정' : '계정 추가';
+  $('#acc-save').textContent = acc ? '수정 저장' : '저장';
+  state.accCategory = acc ? acc.category : (state.filter !== '전체' ? state.filter : '포털·SNS');
+  state.accLoginType = acc ? acc.loginType : '일반';
+  $('#acc-site').value = acc ? acc.site : '';
+  $('#acc-username').value = acc ? acc.username : '';
+  $('#acc-password').value = acc ? acc.password : '';
+  $('#acc-memo').value = acc ? acc.memo : '';
+  $('#acc-password').type = 'password';
+  setEyeButton($('#acc-pw-eye'), false);
+  hideError('#acc-error');
+  syncAccountChoices();
+  $('#sheet-account').hidden = false;
+  syncModalOpen();
+  setTimeout(() => {
+    try { $('#acc-site').focus({ preventScroll: true }); } catch (e) {}
+  }, 80);
+}
+function closeAccountSheet(){
+  const sheet = $('#sheet-account');
+  if (!sheet) return;
+  sheet.hidden = true;
+  state.editingId = null;
+  syncModalOpen();
+}
+async function submitAccount(e){
+  if (e) e.preventDefault();
+  const site = $('#acc-site').value.trim();
+  const username = $('#acc-username').value.trim();
+  const password = $('#acc-password').value;
+  const memo = $('#acc-memo').value.trim();
+  hideError('#acc-error');
+  if (!site) { showError('#acc-error', '사이트명을 입력해 주세요.'); $('#acc-site').focus(); return; }
+  if (!username) { showError('#acc-error', '아이디를 입력해 주세요.'); $('#acc-username').focus(); return; }
+  if (state.accLoginType === '일반' && !password) { showError('#acc-error', '비밀번호를 입력해 주세요.'); $('#acc-password').focus(); return; }
+  const now = new Date().toISOString();
+  const editing = !!state.editingId;
+  if (editing) {
+    const idx = state.accounts.findIndex(a => a.id === state.editingId);
+    if (idx < 0) { closeAccountSheet(); render(); return; }
+    state.accounts[idx] = Object.assign({}, state.accounts[idx], {
+      site, category: state.accCategory, loginType: state.accLoginType,
+      username, password, memo, updatedAt: now
+    });
+  } else {
+    state.accounts.push({
+      id: uid(), site, category: state.accCategory, loginType: state.accLoginType,
+      username, password, memo, createdAt: now, updatedAt: now
+    });
+  }
+  setBusy($('#acc-save'), true, '저장 중…');
+  try {
+    await persist();
+    closeAccountSheet();
+    render();
+    showToast(editing ? '계정을 수정했습니다.' : '계정을 추가했습니다.');
+  } catch (err) {
+    showError('#acc-error', '저장하는 중 문제가 발생했습니다. 다시 시도해 주세요.');
+  } finally {
+    setBusy($('#acc-save'), false, editing ? '수정 저장' : '저장');
+  }
+}
+
+/* ==================== 다이얼로그 ==================== */
+function openDialog(opts){
+  dialogHandlers = { onConfirm: opts.onConfirm || null, onCancel: opts.onCancel || null };
+  $('#dialog-title').textContent = opts.title || '확인';
+  $('#dialog-message').textContent = opts.message || '';
+  const confirmBtn = $('#dialog-confirm');
+  confirmBtn.textContent = opts.confirmText || '확인';
+  confirmBtn.className = 'btn ' + (opts.danger ? 'btn-danger-solid' : '');
+  const cancelBtn = $('#dialog-cancel');
+  if (opts.cancelText === null) {
+    cancelBtn.hidden = true;
+  } else {
+    cancelBtn.hidden = false;
+    cancelBtn.textContent = opts.cancelText || '취소';
+  }
+  $('#dialog').hidden = false;
+  syncModalOpen();
+}
+function closeDialog(){
+  const d = $('#dialog');
+  if (!d || d.hidden) return;
+  d.hidden = true;
+  dialogHandlers = null;
+  syncModalOpen();
+}
+
+/* ==================== 삭제 / 초기화 ==================== */
+function askDelete(acc){
+  openDialog({
+    title: '계정 삭제',
+    message: "'" + acc.site + "' 계정을 삭제할까요?\n삭제한 계정은 되돌릴 수 없습니다.",
+    confirmText: '삭제',
+    danger: true,
+    onConfirm: async () => {
+      state.accounts = state.accounts.filter(a => a.id !== acc.id);
+      state.revealed.delete(acc.id);
+      try {
+        await persist();
+        render();
+        showToast('계정을 삭제했습니다.');
+      } catch (err) {
+        showToast('삭제를 저장하지 못했습니다.');
+      }
+    }
+  });
+}
+function askResetStep1(){
+  openDialog({
+    title: '금고 전체 초기화',
+    message: '저장된 계정 ' + state.accounts.length + '개와 마스터 비밀번호가 모두 삭제됩니다.\n계속할까요?',
+    confirmText: '계속',
+    danger: true,
+    onConfirm: askResetStep2
+  });
+}
+function askResetStep2(){
+  openDialog({
+    title: '정말 초기화할까요?',
+    message: '이 작업은 되돌릴 수 없습니다.\n금고를 비우고 처음 상태로 되돌립니다.',
+    confirmText: '초기화',
+    danger: true,
+    onConfirm: () => {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      lockVault('금고를 초기화했습니다. 새 마스터 비밀번호를 설정해 주세요.');
+      showToast('금고를 초기화했습니다.', 'light');
+    }
+  });
+}
+
+/* ==================== 관리 / 백업 ==================== */
+function openManageSheet(){
+  hideError('#chg-error');
+  $('#chg-current').value = '';
+  $('#chg-new').value = '';
+  $('#chg-new2').value = '';
+  $('#sheet-manage').hidden = false;
+  syncModalOpen();
+}
+function closeManageSheet(){
+  $('#sheet-manage').hidden = true;
+  syncModalOpen();
+}
+function exportBackup(){
+  const env = readEnvelope();
+  if (!env) { showToast('내보낼 금고 데이터가 없습니다.'); return; }
+  const payload = {
+    app: APP_ID,
+    format: 1,
+    exportedAt: new Date().toISOString(),
+    vault: env
+  };
+  const text = JSON.stringify(payload, null, 2);
+  const blob = new Blob([text], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const d = new Date();
+  const stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'naegeumgo-backup-' + stamp + '.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  showToast('백업 파일을 내보냈습니다.');
+}
+function parseBackup(text){
+  let obj;
+  try { obj = JSON.parse(text); } catch (e) { return null; }
+  if (!obj || obj.app !== APP_ID || obj.format !== 1 || !obj.vault || typeof obj.vault !== 'object') return null;
+  const v = obj.vault;
+  if (v.v !== 1 || typeof v.salt !== 'string' || typeof v.iv !== 'string' || typeof v.ct !== 'string') return null;
+  const iterations = Number(v.iterations);
+  if (!Number.isInteger(iterations) || iterations < 1000 || iterations > 2000000) return null;
+  try {
+    const s = unb64(v.salt), i = unb64(v.iv), c = unb64(v.ct);
+    if (s.length < 8 || i.length !== 12 || c.length < 16) return null;
+  } catch (e) { return null; }
+  return {
+    v: 1, kdf: 'PBKDF2-SHA256', iterations,
+    salt: v.salt, iv: v.iv, ct: v.ct,
+    updatedAt: typeof v.updatedAt === 'string' ? v.updatedAt : new Date().toISOString()
+  };
+}
+function handleImportText(text){
+  const vault = parseBackup(text);
+  if (!vault) {
+    openDialog({
+      title: '불러올 수 없어요',
+      message: '내 금고에서 내보낸 암호화 백업 파일(.json)이 아니거나\n손상된 파일입니다.',
+      confirmText: '확인',
+      cancelText: null
+    });
+    return;
+  }
+  openDialog({
+    title: '백업 불러오기',
+    message: '이 백업 파일로 금고를 복원할까요?\n현재 금고의 계정 ' + state.accounts.length + '개는 백업 내용으로 바뀝니다.',
+    confirmText: '복원',
+    onConfirm: () => {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(vault));
+      } catch (e) {
+        showToast('백업을 저장하지 못했습니다.');
+        return;
+      }
+      lockVault('백업을 복원했습니다. 백업 당시의 마스터 비밀번호로 금고를 열어 주세요.');
+      showToast('백업을 복원했습니다.', 'light');
+    }
+  });
+}
+async function changeMasterPassword(){
+  const cur = $('#chg-current').value;
+  const n1 = $('#chg-new').value;
+  const n2 = $('#chg-new2').value;
+  hideError('#chg-error');
+  if (!cur) { showError('#chg-error', '현재 비밀번호를 입력해 주세요.'); $('#chg-current').focus(); return; }
+  if (n1.length < 4) { showError('#chg-error', '새 비밀번호는 4자 이상이어야 합니다.'); $('#chg-new').focus(); return; }
+  if (n1 !== n2) { showError('#chg-error', '새 비밀번호가 일치하지 않습니다.'); $('#chg-new2').focus(); return; }
+  if (n1 === cur) { showError('#chg-error', '새 비밀번호는 현재 비밀번호와 달라야 합니다.'); $('#chg-new').focus(); return; }
+  const btn = $('#btn-change-pw');
+  setBusy(btn, true, '변경 중…');
+  try {
+    const env = readEnvelope();
+    if (!env) { showError('#chg-error', '금고 정보를 찾을 수 없습니다.'); return; }
+    const oldKey = await deriveKey(cur, unb64(env.salt), env.iterations);
+    try {
+      await decryptEnvelope(env, oldKey);
+    } catch (decErr) {
+      showError('#chg-error', '현재 비밀번호가 올바르지 않습니다.');
+      $('#chg-current').focus();
+      try { $('#chg-current').select(); } catch (e2) {}
+      return;
+    }
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const saltB64 = b64(salt);
+    const newKey = await deriveKey(n1, salt, KDF_ITERATIONS);
+    await saveVault(state.accounts, newKey, saltB64, KDF_ITERATIONS);
+    state.key = newKey; state.salt = saltB64; state.iterations = KDF_ITERATIONS;
+    $('#chg-current').value = ''; $('#chg-new').value = ''; $('#chg-new2').value = '';
+    showToast('마스터 비밀번호를 변경했습니다.');
+  } catch (err) {
+    showError('#chg-error', '비밀번호를 변경하는 중 문제가 발생했습니다. 다시 시도해 주세요.');
+  } finally {
+    setBusy(btn, false, '마스터 비밀번호 변경');
+  }
+}
+
+/* ==================== 이벤트 바인딩 ==================== */
+function bindEvents(){
+  // 잠금 화면
+  $('#vault-door-btn').addEventListener('click', openPinOverlay);
+  $('#btn-open-vault').addEventListener('click', openPinOverlay);
+  $('#pin-close').addEventListener('click', closePinOverlay);
+  $('#setup-cancel').addEventListener('click', closePinOverlay);
+  $('#unlock-cancel').addEventListener('click', closePinOverlay);
+  $('#setup-form').addEventListener('submit', submitSetup);
+  $('#unlock-form').addEventListener('submit', submitUnlock);
+  $('#pin-overlay').addEventListener('click', e => { if (e.target === $('#pin-overlay')) closePinOverlay(); });
+
+  // PIN 오버레이 눈 아이콘
+  const eyeBind = (btnId, inputId) => {
+    const btn = $(btnId), input = $(inputId);
+    btn.addEventListener('click', () => {
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      setEyeButton(btn, show);
+    });
+  };
+  eyeBind('#setup-eye1', '#setup-pw1');
+  eyeBind('#setup-eye2', '#setup-pw2');
+  eyeBind('#unlock-eye', '#unlock-pw');
+
+  // 금고 헤더
+  $('#btn-lock').addEventListener('click', () => lockVault(''));
+  $('#btn-manage').addEventListener('click', openManageSheet);
+
+  // 검색 / 필터
+  $('#search-input').addEventListener('input', e => {
+    state.query = e.target.value;
+    render();
+  });
+  $('#category-chips').addEventListener('click', e => {
+    const chip = e.target.closest('.chip');
+    if (!chip) return;
+    state.filter = chip.dataset.cat;
+    syncChips();
+    render();
+  });
+
+  // 계정 카드 이벤트 위임
+  $('#account-list').addEventListener('click', e => {
+    const btn = e.target.closest('[data-action]');
+    if (!btn) return;
+    const card = btn.closest('.card');
+    if (!card) return;
+    const id = card.dataset.id;
+    const acc = state.accounts.find(a => a.id === id);
+    if (!acc) return;
+    const action = btn.dataset.action;
+    if (action === 'toggle-reveal') {
+      if (state.revealed.has(id)) state.revealed.delete(id); else state.revealed.add(id);
+      render();
+      const again = document.querySelector('.card[data-id="' + id + '"] [data-action="toggle-reveal"]');
+      if (again) { try { again.focus({ preventScroll: true }); } catch (err) {} }
+    } else if (action === 'copy-username') {
+      copyToClipboard(acc.username, '아이디를 복사했습니다.');
+    } else if (action === 'copy-password') {
+      copyToClipboard(acc.password, '비밀번호를 복사했습니다.');
+    } else if (action === 'edit') {
+      openAccountSheet(acc);
+    } else if (action === 'delete') {
+      askDelete(acc);
+    }
+  });
+
+  // 계정 추가 FAB
+  $('#fab-add').addEventListener('click', () => openAccountSheet(null));
+
+  // 계정 시트
+  $('#acc-close').addEventListener('click', closeAccountSheet);
+  $('#acc-cancel').addEventListener('click', closeAccountSheet);
+  $('#sheet-account').addEventListener('click', e => { if (e.target === $('#sheet-account')) closeAccountSheet(); });
+  $('#acc-form').addEventListener('submit', submitAccount);
+  $('#acc-cats').addEventListener('click', e => {
+    const b = e.target.closest('.choice');
+    if (!b) return;
+    state.accCategory = b.dataset.cat;
+    syncAccountChoices();
+  });
+  $('#acc-logins').addEventListener('click', e => {
+    const b = e.target.closest('.choice');
+    if (!b) return;
+    state.accLoginType = b.dataset.login;
+    syncAccountChoices();
+  });
+  $('#acc-pw-eye').addEventListener('click', () => {
+    const input = $('#acc-password');
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    setEyeButton($('#acc-pw-eye'), show);
+  });
+
+  // 관리 시트
+  $('#mng-close').addEventListener('click', closeManageSheet);
+  $('#sheet-manage').addEventListener('click', e => { if (e.target === $('#sheet-manage')) closeManageSheet(); });
+  $('#btn-export').addEventListener('click', exportBackup);
+  $('#btn-import').addEventListener('click', () => $('#import-file').click());
+  $('#btn-change-pw').addEventListener('click', changeMasterPassword);
+  $('#btn-reset').addEventListener('click', askResetStep1);
+
+  // 백업 파일 선택
+  $('#import-file').addEventListener('change', async () => {
+    const file = $('#import-file').files && $('#import-file').files[0];
+    $('#import-file').value = '';
+    if (!file) return;
+    let text = '';
+    try { text = await file.text(); } catch (e) { handleImportText(''); return; }
+    if (state.key == null) {
+      pendingImportRaw = text;
+      lockVault('잠금이 풀리면 백업 복원을 이어서 진행합니다.');
+      return;
+    }
+    handleImportText(text);
+  });
+
+  // 다이얼로그
+  $('#dialog-cancel').addEventListener('click', () => {
+    const h = dialogHandlers;
+    closeDialog();
+    if (h && h.onCancel) h.onCancel();
+  });
+  $('#dialog-confirm').addEventListener('click', () => {
+    const h = dialogHandlers;
+    closeDialog();
+    if (h && h.onConfirm) h.onConfirm();
+  });
+
+  // 키보드
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (!$('#dialog').hidden) { closeDialog(); return; }
+    if (!$('#sheet-account').hidden) { closeAccountSheet(); return; }
+    if (!$('#sheet-manage').hidden) { closeManageSheet(); return; }
+    if (!$('#pin-overlay').hidden) { closePinOverlay(); return; }
+  });
+
+  // 백그라운드 전환 시 자동 잠금
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && state.key) {
+      lockVault('보안을 위해 자동으로 잠겼습니다.');
+    }
+  });
+  window.addEventListener('pageshow', e => {
+    if (e.persisted && state.key) {
+      lockVault('보안을 위해 자동으로 잠겼습니다.');
+    }
+  });
+}
+
+/* ==================== 서비스 워커 ==================== */
+function registerSW(){
+  if (!('serviceWorker' in navigator)) return;
+  if (!/^https?:$/.test(location.protocol)) return;
+  const doRegister = () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  };
+  if (document.readyState === 'complete') doRegister();
+  else window.addEventListener('load', doRegister);
+}
+
+/* ==================== 초기화 ==================== */
+function init(){
+  buildVaultArt();
+  $all('[data-icon]').forEach(n => { n.innerHTML = ICONS[n.dataset.icon] || ''; });
+  bindEvents();
+  prepareLockScreen();
+  updateThemeColor('lock');
+  registerSW();
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+
+})();
+</script>
+</body>
+</html>
