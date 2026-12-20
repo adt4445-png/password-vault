@@ -1,6 +1,6 @@
 /* 내 금고 service worker — 오프라인 앱 셸만 캐시한다.
    모든 계정 데이터는 이 기기의 localStorage에만 암호화되어 저장되며 어디로도 전송되지 않는다. */
-const CACHE = "naegeumgo-v2";
+const CACHE = "naegeumgo-v3";
 const ASSETS = [
   "./",
   "./index.html",
@@ -8,7 +8,8 @@ const ASSETS = [
   "./icon-192.png",
   "./icon-512.png",
   "./apple-touch-icon.png",
-  "./vault-door.png"
+  "./vault-room.jpg",
+  "./vault-open.mp4"
 ];
 
 self.addEventListener("install", (event) => {

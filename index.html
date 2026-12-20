@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#FAF8F3">
+<meta name="theme-color" content="#0B0B0D">
 <meta name="description" content="아이디와 비밀번호를 이 기기에만 암호화해 보관하는 개인 금고">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -32,9 +32,9 @@
   --font-serif:"Noto Serif KR","Nanum Myeongjo",Georgia,"Times New Roman",serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{margin:0;padding:0;-webkit-text-size-adjust:100%;color-scheme:light dark;background:#FAF8F3}
-body{margin:0;padding:0;font-family:var(--font-ui);min-height:100vh;min-height:100dvh;background:#FAF8F3}
-body[data-screen="lock"]{background:#FAF8F3}
+html{margin:0;padding:0;-webkit-text-size-adjust:100%;color-scheme:light dark;background:#0B0B0D}
+body{margin:0;padding:0;font-family:var(--font-ui);min-height:100vh;min-height:100dvh;background:#0B0B0D}
+body[data-screen="lock"]{background:#0B0B0D}
 body[data-screen="vault"]{background:#0B0B0D}
 body.modal-open{overflow:hidden}
 [hidden]{display:none!important}
@@ -85,73 +85,101 @@ h1,h2,h3,p{margin:0}
 .icon-btn:active{transform:scale(.92)}
 .icon-btn:focus-visible{outline:2px solid var(--gold-2);outline-offset:1px}
 
-/* ============ 잠금 화면 (화이트 × 골드) ============ */
+/* ============ 잠금 화면 (실사 3D 금고실 × 골드) ============ */
 .screen{min-height:100vh;min-height:100dvh;width:100%;position:relative}
 .lock-screen{
-  color-scheme:light;color:var(--ink);
+  position:fixed;inset:0;width:100%;height:100vh;height:100dvh;overflow:hidden;
+  color-scheme:dark;color:#F5F1E6;background:#0B0B0D;
   display:flex;align-items:stretch;justify-content:center;
-  background:
-    radial-gradient(120% 62% at 50% 30%,rgba(243,216,130,.24) 0%,rgba(243,216,130,.07) 42%,rgba(243,216,130,0) 68%),
-    linear-gradient(180deg,#FFFFFF 0%,#FCFAF5 44%,#F7F2E5 100%);
+  animation:lockIn .55s ease both;
 }
+@keyframes lockIn{from{opacity:0}to{opacity:1}}
+
+/* 실사 3D 금고실 배경 — 원본 756×1344 비율 그대로 화면을 꽉 채운다(cover) */
+.vault-room{position:fixed;inset:0;z-index:0;overflow:hidden;background:#0B0B0D;pointer-events:none}
+.vault-room-frame{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:max(100vw, calc(100vh * 756 / 1344));
+  height:max(100vh, calc(100vw * 1344 / 756));
+  width:max(100vw, calc(100dvh * 756 / 1344));
+  height:max(100dvh, calc(100vw * 1344 / 756));
+}
+.vault-room-img{width:100%;height:100%;display:block;object-fit:cover;object-position:center;
+  user-select:none;-webkit-user-select:none;-webkit-user-drag:none;pointer-events:none}
+/* 원형 금고 문 위에 얹는 투명 클릭 핫스팟 (원형 문 중심 49.0% / 58.1%, 지름 76%) */
+.vault-door-btn{
+  position:absolute;left:49.0%;top:58.1%;width:76%;aspect-ratio:1/1;transform:translate(-50%,-50%);
+  padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;
+  pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+.vault-door-btn::before{
+  content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,241,196,0) 52%,rgba(250,226,150,.26) 76%,rgba(255,241,196,0) 100%);
+  opacity:.4;transition:opacity .28s ease,transform .28s ease;animation:doorBreath 4.2s ease-in-out infinite;
+}
+.vault-door-btn:hover::before,.vault-door-btn:focus-visible::before{opacity:1;animation:none}
+.vault-door-btn:active::before{opacity:1;animation:none;transform:scale(.975)}
+.vault-door-btn:focus-visible{outline:3px solid rgba(246,227,161,.85);outline-offset:4px}
+.vault-door-btn[disabled]{cursor:default}
+@keyframes doorBreath{0%,100%{opacity:.32}50%{opacity:.82}}
+
+/* 상·하단 어두운 그라데이션 스크림으로 실사 배경 위 텍스트 가독성 확보 */
+.lock-scrim{position:absolute;left:0;right:0;z-index:1;pointer-events:none}
+.lock-scrim-top{top:0;height:40%;background:linear-gradient(180deg,rgba(6,5,3,.82) 0%,rgba(6,5,3,.66) 40%,rgba(6,5,3,.30) 70%,rgba(6,5,3,0) 100%)}
+.lock-scrim-bottom{bottom:0;height:54%;background:linear-gradient(0deg,rgba(4,3,2,.92) 0%,rgba(4,3,2,.74) 30%,rgba(4,3,2,.38) 62%,rgba(4,3,2,0) 100%)}
+
 .lock-inner{
-  width:100%;max-width:440px;min-height:100vh;min-height:100dvh;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
-  padding:calc(26px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom));
-  position:relative;z-index:1;
+  width:100%;max-width:440px;height:100%;
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;
+  padding:calc(30px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom));
+  position:relative;z-index:2;pointer-events:none;
 }
-.lock-emblem{width:30px;height:30px;margin:0 auto 8px;color:#C39B33;filter:drop-shadow(0 3px 6px rgba(184,142,40,.30))}
+.lock-inner button{pointer-events:auto}
+.lock-brand{display:flex;flex-direction:column;align-items:center}
+.lock-emblem{width:30px;height:30px;margin:0 auto 8px;color:#F1D57E;filter:drop-shadow(0 2px 8px rgba(0,0,0,.65))}
 .lock-title{
   font-family:var(--font-serif);font-size:36px;font-weight:800;letter-spacing:.16em;text-indent:.16em;line-height:1.2;
-  background:linear-gradient(118deg,#A67C1E 0%,#C9A22D 24%,#EFD075 50%,#C9A22D 76%,#A67C1E 100%);
+  background:linear-gradient(118deg,#E8C55A 0%,#F6E3A1 24%,#FFF6D6 50%,#F6E3A1 76%,#E8C55A 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 2px 10px rgba(0,0,0,.72)) drop-shadow(0 0 18px rgba(232,197,90,.28));
 }
 .lock-flourish{display:flex;align-items:center;justify-content:center;gap:10px;margin:9px auto 0;width:170px}
-.lock-flourish span{height:1px;flex:1;background:linear-gradient(90deg,rgba(184,142,40,0),rgba(184,142,40,.55))}
-.lock-flourish span:last-child{background:linear-gradient(90deg,rgba(184,142,40,.55),rgba(184,142,40,0))}
-.lock-flourish i{font-style:normal;font-size:8px;color:#C9A22D;line-height:1}
-.lock-sub{margin:8px 0 0;font-size:13.5px;color:#8A7A55;letter-spacing:.02em;font-weight:500}
+.lock-flourish span{height:1px;flex:1;background:linear-gradient(90deg,rgba(243,216,130,0),rgba(243,216,130,.72))}
+.lock-flourish span:last-child{background:linear-gradient(90deg,rgba(243,216,130,.72),rgba(243,216,130,0))}
+.lock-flourish i{font-style:normal;font-size:8px;color:#F3D882;line-height:1;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.lock-sub{margin:8px 0 0;font-size:13.5px;color:#F3EAD2;letter-spacing:.02em;font-weight:500;
+  text-shadow:0 1px 8px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.6)}
 
-.vault-stage{position:relative;width:min(74vw,300px);aspect-ratio:1/1;margin:16px auto 10px;perspective:1000px;flex:none}
-.vault-aura{position:absolute;inset:-12%;border-radius:50%;pointer-events:none;
-  background:radial-gradient(circle,rgba(243,216,130,.58) 0%,rgba(243,216,130,.24) 42%,rgba(243,216,130,0) 70%);filter:blur(2px)}
-.vault-interior{position:absolute;inset:8.5%;border-radius:50%;opacity:0;pointer-events:none;
-  background:radial-gradient(circle at 50% 42%,#3A3014 0%,#191509 38%,#0B0B0D 68%,#050506 100%);
-  box-shadow:inset 0 0 34px rgba(232,197,90,.32),0 0 52px rgba(232,197,90,.24)}
-.vault-door-btn{
-  position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:transparent;border-radius:50%;
-  display:block;transform-origin:88% 50%;will-change:transform;transition:transform .16s ease;
-}
-.vault-door-btn:active{transform:scale(.985)}
-.vault-door-btn:focus-visible{box-shadow:0 0 0 3px rgba(212,175,55,.45)}
-.vault-door-btn[disabled]{cursor:default}
-.vault-door-img{width:100%;height:100%;display:block;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none;
-  filter:drop-shadow(0 18px 26px rgba(184,142,40,.28));transform-origin:50% 50%;transition:transform .18s ease,filter .18s ease}
-.vault-door-btn:hover .vault-door-img{transform:scale(1.022);filter:drop-shadow(0 22px 30px rgba(184,142,40,.38)) brightness(1.03)}
-.vault-door-btn:active .vault-door-img{transform:scale(.99)}
-.vault-door-btn:focus-visible .vault-door-img{filter:drop-shadow(0 18px 26px rgba(184,142,40,.28)) brightness(1.03)}
+.lock-bottom{width:100%;display:flex;flex-direction:column;align-items:center}
+.lock-heading{margin:0;font-size:18px;font-weight:700;letter-spacing:-.01em;color:#FBF3DC;
+  text-shadow:0 1px 10px rgba(0,0,0,.85),0 2px 22px rgba(0,0,0,.6)}
+.lock-hint{margin:6px 0 0;font-size:13px;color:#DCCFAE;text-shadow:0 1px 8px rgba(0,0,0,.85)}
+.lock-notice{margin:12px 0 0;padding:9px 14px;border-radius:12px;background:rgba(20,16,8,.72);border:1px solid rgba(243,216,130,.45);
+  color:#F7E6B4;font-size:12.5px;line-height:1.55;max-width:330px;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.7);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.lock-foot{margin:18px 0 0;font-size:11.5px;color:#CFC3A3;line-height:1.5;display:flex;align-items:center;gap:6px;justify-content:center;
+  text-shadow:0 1px 8px rgba(0,0,0,.9)}
+.lock-foot .ico{width:12px;height:12px;color:#E3C66E}
 
-.vault-stage.unlocking .vault-door-img{animation:dialSpin .56s cubic-bezier(.32,.06,.24,1) both}
-@keyframes dialSpin{0%{transform:rotate(0deg) scale(1)}38%{transform:rotate(-8deg) scale(.992)}100%{transform:rotate(-3deg) scale(.94)}}
-.vault-stage.unlocking .vault-door-btn{animation:doorSwing .56s cubic-bezier(.42,.05,.22,1) both;pointer-events:none}
-@keyframes doorSwing{
-  0%{transform:rotateY(0deg) translateX(0) scale(1);opacity:1}
-  35%{transform:rotateY(7deg) translateX(-2px) scale(1);opacity:1}
-  100%{transform:rotateY(38deg) translateX(-14px) scale(.97);opacity:.12}
-}
-.vault-stage.unlocking .vault-interior{animation:interiorReveal .56s ease-out both}
-@keyframes interiorReveal{0%{opacity:0;transform:scale(.96)}45%{opacity:.88}100%{opacity:1;transform:scale(1.06)}}
-.vault-stage.unlocking .vault-aura{animation:auraPulse .56s ease-out both}
-@keyframes auraPulse{0%{opacity:.9;transform:scale(1)}100%{opacity:1;transform:scale(1.14)}}
-.lock-screen.is-opening .lock-inner{animation:lockFade .56s ease-in both}
-@keyframes lockFade{0%{opacity:1;transform:scale(1)}70%{opacity:.65}100%{opacity:0;transform:scale(1.03)}}
-
-.lock-heading{margin:8px 0 0;font-size:19px;font-weight:700;letter-spacing:-.01em;color:#3A2F18}
-.lock-hint{margin:6px 0 0;font-size:13px;color:#8A7A55}
-.lock-notice{margin:12px 0 0;padding:9px 14px;border-radius:12px;background:rgba(212,175,55,.13);border:1px solid rgba(212,175,55,.38);
-  color:#7A5E14;font-size:12.5px;line-height:1.55;max-width:330px;font-weight:600}
-.lock-foot{margin:22px 0 0;font-size:11.5px;color:#9B8C66;line-height:1.5;display:flex;align-items:center;gap:6px;justify-content:center}
-.lock-foot .ico{width:12px;height:12px;color:#B79B4C}
+/* ============ 잠금 해제 : 3D 금고 열림 영상 ============ */
+/* 해제 시작과 동시에 잠금 화면 UI(타이틀·안내·버튼)는 영상 위에 겹치지 않게 걷어낸다 */
+.lock-screen.is-unlocking .lock-inner,
+.lock-screen.is-unlocking .lock-scrim,
+.lock-screen.is-unlocking .vault-door-btn{opacity:0;visibility:hidden;transition:opacity .14s ease,visibility 0s linear .14s}
+.unlock-video-layer{position:fixed;inset:0;z-index:60;background:#050403;overflow:hidden;
+  transition:opacity .75s ease;animation:videoIn .2s ease}
+.unlock-video-layer.is-fading{opacity:0;pointer-events:none}
+@keyframes videoIn{from{opacity:0}to{opacity:1}}
+.vault-video{width:100%;height:100%;display:block;object-fit:cover;object-position:center;background:#050403;pointer-events:none}
+.video-skip{position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:2;
+  min-height:44px;padding:0 16px;border-radius:999px;
+  background:rgba(14,11,7,.46);border:1px solid rgba(243,216,130,.42);color:#F6EBC9;
+  font-size:13px;font-weight:700;letter-spacing:.02em;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  opacity:.85;transition:opacity .15s ease,background .15s ease,transform .1s ease}
+.video-skip:hover{opacity:1;background:rgba(14,11,7,.64)}
+.video-skip:active{transform:scale(.95)}
+.video-skip:focus-visible{outline:2px solid var(--gold-bright);outline-offset:2px}
 
 /* ============ PIN / 마스터 비밀번호 오버레이 ============ */
 .pin-overlay{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;
@@ -197,10 +225,11 @@ h1,h2,h3,p{margin:0}
     radial-gradient(110% 36% at 50% -4%,rgba(212,175,55,.16) 0%,rgba(212,175,55,.05) 45%,rgba(212,175,55,0) 70%),
     #0B0B0D;
   padding-bottom:calc(112px + env(safe-area-inset-bottom));
-  animation:vaultIn .34s ease;
 }
-/* transform을 남기면 position:fixed 자식(FAB·시트)의 기준이 화면이 아니게 되므로 opacity만 애니메이션한다 */
-@keyframes vaultIn{from{opacity:0}to{opacity:1}}
+/* 잠금 해제 영상 → 목록 화면 크로스페이드: 영상 레이어 위로 opacity 0 → 1 로 스르르 올라온다.
+   #screen-vault 자체에는 transform을 남기지 않아 position:fixed 자식(FAB·시트)이 깨지지 않는다. */
+.vault-screen.is-bridging{z-index:70;opacity:0;transition:opacity .75s ease;pointer-events:none}
+.vault-screen.is-bridging.is-revealed{opacity:1}
 .v-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;
   padding:calc(10px + env(safe-area-inset-top)) 12px 10px 16px;
   background:rgba(11,11,13,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
@@ -367,8 +396,17 @@ h1,h2,h3,p{margin:0}
 
 <noscript><div class="noscript">내 금고를 사용하려면 자바스크립트를 켜 주세요.</div></noscript>
 
-<!-- ============================ 잠금 화면 : 화이트 × 골드 ============================ -->
+<!-- ============================ 잠금 화면 : 실사 3D 금고실 ============================ -->
 <main id="screen-lock" class="screen lock-screen">
+  <div class="vault-room" id="vault-room">
+    <div class="vault-room-frame" id="vault-room-frame">
+      <img id="vault-room-img" class="vault-room-img" src="vault-room.jpg" alt="" width="756" height="1344" draggable="false" decoding="async" fetchpriority="high">
+      <button type="button" id="vault-door-btn" class="vault-door-btn" aria-label="금고 문 열기"></button>
+    </div>
+  </div>
+  <div class="lock-scrim lock-scrim-top" aria-hidden="true"></div>
+  <div class="lock-scrim lock-scrim-bottom" aria-hidden="true"></div>
+
   <div class="lock-inner" id="lock-inner">
     <header class="lock-brand">
       <div class="lock-emblem" aria-hidden="true"><span class="ico" data-icon="vault"></span></div>
@@ -377,20 +415,13 @@ h1,h2,h3,p{margin:0}
       <p class="lock-sub">소중한 아이디와 비밀번호를 안전하게</p>
     </header>
 
-    <div class="vault-stage" id="vault-stage">
-      <div class="vault-aura" aria-hidden="true"></div>
-      <div class="vault-interior" aria-hidden="true"></div>
-      <button type="button" id="vault-door-btn" class="vault-door-btn" aria-label="금고 문 열기">
-        <img id="vault-door-img" class="vault-door-img" src="vault-door.png" alt="금고 문" width="888" height="888" draggable="false" decoding="async">
-      </button>
+    <div class="lock-bottom">
+      <p class="lock-heading">금고를 열려면 눌러 주세요</p>
+      <p class="lock-hint" id="lock-hint">마스터 비밀번호로 안전하게 잠겨 있어요</p>
+      <p class="lock-notice" id="lock-notice" role="status" hidden></p>
+      <button type="button" id="btn-open-vault" class="btn btn-open">금고 열기</button>
+      <p class="lock-foot"><span class="ico" data-icon="lock" aria-hidden="true"></span>모든 데이터는 이 기기에만 암호화되어 저장됩니다</p>
     </div>
-
-    <p class="lock-heading">금고를 열려면 눌러 주세요</p>
-    <p class="lock-hint" id="lock-hint">마스터 비밀번호로 안전하게 잠겨 있어요</p>
-    <p class="lock-notice" id="lock-notice" role="status" hidden></p>
-
-    <button type="button" id="btn-open-vault" class="btn btn-open">금고 열기</button>
-    <p class="lock-foot"><span class="ico" data-icon="lock" aria-hidden="true"></span>모든 데이터는 이 기기에만 암호화되어 저장됩니다</p>
   </div>
 
   <!-- 마스터 비밀번호 오버레이 -->
@@ -575,6 +606,12 @@ h1,h2,h3,p{margin:0}
 <input type="file" id="import-file" accept=".json,application/json" hidden>
 <div id="toast" role="status" aria-live="polite"></div>
 
+<!-- 3D 금고 열림 영상 레이어 (잠금 해제 시 풀스크린 재생 → 목록 화면으로 크로스페이드) -->
+<div id="unlock-video-layer" class="unlock-video-layer" hidden>
+  <video id="vault-video" class="vault-video" src="vault-open.mp4" poster="vault-room.jpg" playsinline webkit-playsinline preload="auto" muted aria-hidden="true" tabindex="-1" disablepictureinpicture></video>
+  <button type="button" id="btn-skip-video" class="video-skip" hidden>건너뛰기</button>
+</div>
+
 <script>
 (function(){
 'use strict';
@@ -715,7 +752,7 @@ function setEyeButton(btn, visible){
 }
 function updateThemeColor(screen){
   const meta = $('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', screen === 'vault' ? '#0B0B0D' : '#FAF8F3');
+  if (meta) meta.setAttribute('content', '#0B0B0D');
 }
 function syncModalOpen(){
   const anyOpen = ['#sheet-account', '#sheet-manage', '#dialog', '#pin-overlay']
@@ -846,7 +883,7 @@ async function submitSetup(e){
     state.key = key; state.salt = saltB64; state.iterations = KDF_ITERATIONS; state.accounts = [];
     $('#setup-form').reset();
     closePinOverlay();
-    startUnlockAnimation(enterVault);
+    startUnlockAnimation();
   } catch (err) {
     showError('#setup-error', '금고를 만드는 중 문제가 발생했습니다. 다시 시도해 주세요.');
   } finally {
@@ -885,7 +922,7 @@ async function submitUnlock(e){
     state.accounts = rawAccounts.map(normalizeAccount).filter(Boolean);
     $('#unlock-form').reset();
     closePinOverlay();
-    startUnlockAnimation(enterVault);
+    startUnlockAnimation();
   } catch (err) {
     showError('#unlock-error', '금고를 여는 중 문제가 발생했습니다. 다시 시도해 주세요.');
   } finally {
@@ -893,23 +930,128 @@ async function submitUnlock(e){
   }
 }
 
-function startUnlockAnimation(done){
+/* 잠금 해제: 3D 금고 열림 영상(약 10초)을 풀스크린 재생한 뒤 목록 화면으로 크로스페이드한다.
+   영상을 재생할 수 없는 환경(코덱 미지원·차단·오류)에서는 즉시/타임아웃 폴백으로 목록에 진입한다. */
+const unlockVideo = { raf: 0, failTimer: 0, bridgeTimer: 0, startedAt: 0, t0: 0, bridged: false };
+
+function resetUnlockVideo(){
+  cancelAnimationFrame(unlockVideo.raf);
+  clearTimeout(unlockVideo.failTimer);
+  clearTimeout(unlockVideo.bridgeTimer);
+  unlockVideo.raf = 0; unlockVideo.failTimer = 0; unlockVideo.bridgeTimer = 0;
+  unlockVideo.startedAt = 0; unlockVideo.t0 = 0; unlockVideo.bridged = false;
+  const layer = $('#unlock-video-layer'), video = $('#vault-video'), skip = $('#btn-skip-video'), vault = $('#screen-vault');
+  if (layer) { layer.hidden = true; layer.classList.remove('is-fading'); }
+  if (skip) skip.hidden = true;
+  if (video) { try { video.pause(); } catch (e) {} try { video.currentTime = 0; } catch (e) {} }
+  if (vault) vault.classList.remove('is-bridging', 'is-revealed');
+  const lock = $('#screen-lock');
+  if (lock) lock.classList.remove('is-unlocking');
+}
+
+function startUnlockAnimation(){
   if (state.unlocking) return;
   state.unlocking = true;
   const btnOpen = $('#btn-open-vault');
   const doorBtn = $('#vault-door-btn');
+  const layer = $('#unlock-video-layer');
+  const video = $('#vault-video');
+  const skip = $('#btn-skip-video');
   btnOpen.disabled = true; btnOpen.textContent = '여는 중…';
   doorBtn.disabled = true;
-  $('#screen-lock').classList.add('is-opening');
-  $('#vault-stage').classList.add('unlocking');
-  setTimeout(() => {
-    $('#vault-stage').classList.remove('unlocking');
-    $('#screen-lock').classList.remove('is-opening');
-    doorBtn.disabled = false;
-    btnOpen.disabled = false; btnOpen.textContent = '금고 열기';
-    state.unlocking = false;
-    done();
-  }, 580);
+  unlockVideo.bridged = false;
+  unlockVideo.startedAt = 0;
+  unlockVideo.t0 = performance.now();
+
+  $('#screen-lock').classList.add('is-unlocking');
+  layer.hidden = false;
+  layer.classList.remove('is-fading');
+  skip.hidden = false;
+
+  // 사용자 클릭 직후: 소리 포함 재생 시도 → 브라우저 정책상 거부되면 muted=true로 자동 폴백
+  video.muted = false;
+  try { video.currentTime = 0; } catch (e) {}
+  let p = null;
+  try { p = video.play(); } catch (e) { p = null; }
+  if (p && typeof p.catch === 'function') {
+    p.catch(() => {
+      if (unlockVideo.bridged || !state.unlocking) return;
+      try {
+        video.muted = true;
+        const retry = video.play();
+        if (retry && typeof retry.catch === 'function') retry.catch(() => {});  // error 이벤트/안전 타이머가 폴백
+      } catch (e) {}
+    });
+  } else if (!p) {
+    bridgeToVault();
+    return;
+  }
+  // 재생이 시작되지 않거나 도중에 멈춘 환경을 위한 안전 타임아웃 (영상 길이 + 여유)
+  clearTimeout(unlockVideo.failTimer);
+  unlockVideo.failTimer = setTimeout(() => { if (!unlockVideo.bridged) bridgeToVault(); }, 11000);
+  cancelAnimationFrame(unlockVideo.raf);
+  unlockVideo.raf = requestAnimationFrame(watchUnlockVideo);
+}
+
+function watchUnlockVideo(){
+  if (unlockVideo.bridged || !state.unlocking) return;
+  const video = $('#vault-video');
+  const dur = video.duration;
+  if (video.error) { bridgeToVault(); return; }
+  if (isFinite(dur) && dur > 0) {
+    if (!unlockVideo.startedAt && !video.paused && video.currentTime > 0.03) unlockVideo.startedAt = performance.now();
+    // 영상이 시작조차 못 하면(자동재생 차단·디코딩 실패) 2.5초 뒤 폴백
+    if (!unlockVideo.startedAt && performance.now() - unlockVideo.t0 > 2500) { bridgeToVault(); return; }
+    // 종료 0.7초 전 또는 ended → 목록 화면으로 크로스페이드
+    if (video.ended || (video.readyState >= 2 && dur - video.currentTime <= 0.7)) { bridgeToVault(); return; }
+  }
+  unlockVideo.raf = requestAnimationFrame(watchUnlockVideo);
+}
+
+function bridgeToVault(){
+  if (unlockVideo.bridged) return;
+  unlockVideo.bridged = true;
+  cancelAnimationFrame(unlockVideo.raf);
+  clearTimeout(unlockVideo.failTimer);
+  const layer = $('#unlock-video-layer');
+  const skip = $('#btn-skip-video');
+  skip.hidden = true;
+
+  // 목록 화면을 영상 위로 opacity 0 → 1 로 미리 렌더링해 올리고, 영상은 아래에서 opacity 1 → 0 으로 녹아든다
+  enterVault();
+  const vault = $('#screen-vault');
+  vault.classList.add('is-bridging');
+  void vault.offsetWidth;  // 시작 opacity:0을 먼저 고정
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      vault.classList.add('is-revealed');
+      layer.classList.add('is-fading');
+    });
+  });
+  clearTimeout(unlockVideo.bridgeTimer);
+  unlockVideo.bridgeTimer = setTimeout(finishUnlockVideo, 800);
+}
+
+function finishUnlockVideo(){
+  const layer = $('#unlock-video-layer');
+  const video = $('#vault-video');
+  const vault = $('#screen-vault');
+  layer.hidden = true;
+  layer.classList.remove('is-fading');
+  try { video.pause(); } catch (e) {}
+  try { video.currentTime = 0; } catch (e) {}
+  vault.classList.remove('is-bridging', 'is-revealed');
+  state.unlocking = false;
+  const btnOpen = $('#btn-open-vault');
+  if (btnOpen) { btnOpen.disabled = false; btnOpen.textContent = '금고 열기'; }
+  const doorBtn = $('#vault-door-btn');
+  if (doorBtn) doorBtn.disabled = false;
+  if (pendingImportRaw) {
+    const raw = pendingImportRaw;
+    pendingImportRaw = null;
+    openManageSheet();
+    handleImportText(raw);
+  }
 }
 
 function enterVault(){
@@ -924,12 +1066,6 @@ function enterVault(){
   syncChips();
   render();
   window.scrollTo(0, 0);
-  if (pendingImportRaw) {
-    const raw = pendingImportRaw;
-    pendingImportRaw = null;
-    openManageSheet();
-    handleImportText(raw);
-  }
 }
 
 function lockVault(notice){
@@ -978,8 +1114,7 @@ function lockVault(notice){
   $('#screen-vault').hidden = true;
   $('#screen-lock').hidden = false;
   updateThemeColor('lock');
-  $('#vault-stage').classList.remove('unlocking');
-  $('#screen-lock').classList.remove('is-opening');
+  resetUnlockVideo();
   $('#vault-door-btn').disabled = false;
   const btnOpen = $('#btn-open-vault');
   btnOpen.disabled = false; btnOpen.textContent = '금고 열기';
@@ -1399,6 +1534,10 @@ function bindEvents(){
   // 잠금 화면
   $('#vault-door-btn').addEventListener('click', openPinOverlay);
   $('#btn-open-vault').addEventListener('click', openPinOverlay);
+  // 잠금 해제 영상: 건너뛰기 · 오류 · 종료
+  $('#btn-skip-video').addEventListener('click', bridgeToVault);
+  $('#vault-video').addEventListener('error', () => { if (state.unlocking && !unlockVideo.bridged) bridgeToVault(); });
+  $('#vault-video').addEventListener('ended', () => { if (state.unlocking && !unlockVideo.bridged) bridgeToVault(); });
   $('#pin-close').addEventListener('click', closePinOverlay);
   $('#setup-cancel').addEventListener('click', closePinOverlay);
   $('#unlock-cancel').addEventListener('click', closePinOverlay);
