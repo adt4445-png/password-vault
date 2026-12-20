@@ -27,4 +27,5 @@
 | `index.html` | 앱 전체 (HTML/CSS/JS 인라인, 외부 요청 없음) |
 | `manifest.json` | PWA 매니페스트 (`내 금고`, standalone) |
 | `sw.js` | 오프라인 앱 셸 캐시 서비스 워커 |
+| `vault-door.png` | 잠금 화면의 3D 브러시드 골드 금고 문짝 이미지 (888×888, 투명 PNG) |
 | `icon-192.png` / `icon-512.png` / `apple-touch-icon.png` / `icon-1024.png` | 화이트 × 골드 금고 아이콘 |
