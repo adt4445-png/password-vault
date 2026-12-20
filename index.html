@@ -65,6 +65,17 @@ h1,h2,h3,p{margin:0}
 .btn-open:disabled::after{display:none}
 .btn-open:disabled{opacity:.9;filter:none}
 @keyframes sheen{0%,62%{left:-70%}84%,100%{left:130%}}
+/* 지문 잠금 해제(등록된 기기에서만 잠금 화면에 표시) */
+.btn-bio-unlock{display:inline-flex;align-items:center;justify-content:center;gap:9px}
+.btn-bio-unlock .ico{width:22px;height:22px}
+.btn-bio-unlock .ico svg{stroke-width:1.9}
+.btn-open.btn-bio-alt{
+  min-width:176px;min-height:46px;margin-top:12px;padding:0 22px;font-size:14px;letter-spacing:.01em;
+  background:rgba(14,11,7,.52);border:1px solid rgba(243,216,130,.5);color:#F6EBC9;
+  box-shadow:none;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+}
+.btn-open.btn-bio-alt::after{display:none}
+.btn-open.btn-bio-alt:hover:not(:disabled){background:rgba(30,23,10,.68);filter:none}
 .btn-light-ghost{background:#FFFFFF;border:1px solid rgba(184,142,40,.38);color:#6B5720;box-shadow:0 2px 8px rgba(184,142,40,.12)}
 .btn-dark-ghost{background:#1B1B20;border:1px solid rgba(212,175,55,.28);color:#D8CFB8;box-shadow:none}
 .btn-outline-gold{background:#151519;border:1.5px solid rgba(212,175,55,.42);color:var(--gold-bright);box-shadow:none;font-size:13.5px;min-height:48px;padding:0 10px}
@@ -200,6 +211,10 @@ h1,h2,h3,p{margin:0}
 .pin-desc{margin:8px 0 18px;text-align:center;font-size:13px;color:#84754F;line-height:1.55}
 .pin-actions{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;margin-top:20px}
 .pin-actions .btn{min-height:52px;padding:0 10px}
+.bio-hint{margin:12px 0 0;padding:9px 12px;border-radius:10px;background:rgba(212,175,55,.12);
+  border:1px solid rgba(184,142,40,.32);color:#6F5D2C;font-size:12px;line-height:1.5;font-weight:600;text-align:left}
+.unlock-bio-btn{margin-top:10px;width:100%;min-height:46px;font-size:13.5px}
+.unlock-bio-btn .ico{width:17px;height:17px}
 .pin-card .field-label:first-of-type{margin-top:0}
 
 /* ============ 공통 필드 ============ */
@@ -375,6 +390,28 @@ h1,h2,h3,p{margin:0}
 .danger-zone{border-top-color:rgba(255,110,100,.18)}
 .mng-foot{margin:4px 0;padding:12px 14px;background:rgba(212,175,55,.06);border:1px solid rgba(212,175,55,.16);
   border-radius:12px;font-size:11.5px;color:#968D76;line-height:1.55;text-align:center}
+.bio-status-row{display:flex;align-items:center;gap:9px;margin:0 0 4px;padding:11px 13px;border-radius:12px;
+  background:#0F0F13;border:1px solid rgba(212,175,55,.22)}
+.bio-status-dot{width:9px;height:9px;border-radius:50%;background:#6E6654;flex:none;box-shadow:0 0 0 3px rgba(110,102,84,.18)}
+.bio-status-dot.on{background:#F3D882;box-shadow:0 0 0 3px rgba(243,216,130,.20),0 0 10px rgba(243,216,130,.55)}
+.bio-status{font-size:13px;font-weight:700;color:#E7DDC4;line-height:1.45;text-align:left}
+.bio-status.off{color:#A79E89;font-weight:600}
+.bio-section .mng-desc{margin-bottom:11px}
+.bio-section .btn .ico{width:18px;height:18px}
+.bio-section #bio-msg{margin-top:10px}
+.bio-section .btn-gold.full{margin-top:12px}
+.bio-remove{width:100%;margin-top:10px;min-height:48px}
+#bio-msg.bio-info{background:rgba(212,175,55,.10);border-color:rgba(212,175,55,.30);color:#E9D9A6}
+.bio-banner{display:flex;align-items:center;gap:9px;margin:12px 16px 0;padding:8px 6px 8px 13px;
+  background:linear-gradient(180deg,#1A1710 0%,#14120C 100%);border:1px solid rgba(212,175,55,.32);border-radius:14px}
+.bio-banner>.ico{width:19px;height:19px;color:var(--gold-bright);flex:none}
+.bio-banner p{flex:1;min-width:0;font-size:12.5px;font-weight:600;color:#E9DFC6;line-height:1.4;letter-spacing:.01em;text-align:left}
+.bio-banner-btn{flex:none;min-height:44px;padding:0 14px;border-radius:11px;border:0;
+  background:linear-gradient(135deg,#FBE7A1 0%,#F3D882 22%,#D4AF37 55%,#B88E28 100%);color:#221904;
+  font-size:13px;font-weight:800;letter-spacing:.01em;box-shadow:0 3px 10px rgba(184,142,40,.28)}
+.bio-banner-btn:active{transform:scale(.96)}
+.bio-banner-btn:focus-visible{outline:2px solid var(--gold-bright);outline-offset:2px}
+.bio-banner-close{color:#9A8A62;width:44px;height:44px;min-width:44px}
 
 #toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,14px);opacity:0;pointer-events:none;z-index:90;
   background:#1A1A1F;border:1px solid rgba(232,197,90,.55);color:#F5EED8;padding:11px 18px;border-radius:999px;
@@ -416,9 +453,10 @@ h1,h2,h3,p{margin:0}
     </header>
 
     <div class="lock-bottom">
-      <p class="lock-heading">금고를 열려면 눌러 주세요</p>
+      <p class="lock-heading" id="lock-heading">금고를 열려면 눌러 주세요</p>
       <p class="lock-hint" id="lock-hint">마스터 비밀번호로 안전하게 잠겨 있어요</p>
       <p class="lock-notice" id="lock-notice" role="status" hidden></p>
+      <button type="button" id="btn-bio-unlock" class="btn btn-open btn-bio-unlock" hidden><span class="ico" data-icon="fingerprint" aria-hidden="true"></span>지문으로 금고 열기</button>
       <button type="button" id="btn-open-vault" class="btn btn-open">금고 열기</button>
       <p class="lock-foot"><span class="ico" data-icon="lock" aria-hidden="true"></span>모든 데이터는 이 기기에만 암호화되어 저장됩니다</p>
     </div>
@@ -460,10 +498,12 @@ h1,h2,h3,p{margin:0}
           <button type="button" id="unlock-eye" class="icon-btn" aria-label="비밀번호 보기" aria-pressed="false"><span class="ico" data-icon="eye"></span></button>
         </div>
         <p id="unlock-error" class="form-error" role="alert" hidden></p>
+        <p id="unlock-bio-hint" class="bio-hint" role="status" hidden></p>
         <div class="pin-actions">
           <button type="button" id="unlock-cancel" class="btn btn-light-ghost">취소</button>
           <button type="submit" id="unlock-submit" class="btn">금고 열기</button>
         </div>
+        <button type="button" id="unlock-bio-btn" class="btn btn-light-ghost unlock-bio-btn" hidden><span class="ico" data-icon="fingerprint" aria-hidden="true"></span>지문으로 열기</button>
       </form>
     </div>
   </div>
@@ -482,6 +522,14 @@ h1,h2,h3,p{margin:0}
       <button type="button" id="btn-manage" class="h-btn"><span class="ico" data-icon="gear"></span><span>관리</span></button>
     </div>
   </header>
+
+  <!-- 지문 잠금 해제 등록 안내 배너 (지원 기기 · 미등록 · 닫지 않았을 때만 표시) -->
+  <div id="bio-banner" class="bio-banner" hidden>
+    <span class="ico" data-icon="fingerprint" aria-hidden="true"></span>
+    <p>지문으로 더 빠르게 금고를 열 수 있어요</p>
+    <button type="button" id="bio-banner-register" class="bio-banner-btn">지문 등록</button>
+    <button type="button" id="bio-banner-close" class="icon-btn bio-banner-close" aria-label="지문 안내 닫기"><span class="ico" data-icon="close" aria-hidden="true"></span></button>
+  </div>
 
   <section class="v-controls">
     <div class="search-box">
@@ -558,6 +606,18 @@ h1,h2,h3,p{margin:0}
         <button type="button" id="mng-close" class="icon-btn" aria-label="닫기"><span class="ico" data-icon="close"></span></button>
       </div>
 
+      <section class="mng-section bio-section" id="section-bio">
+        <h3>지문 잠금 해제</h3>
+        <p class="mng-desc">지문(또는 화면 잠금)으로 마스터 비밀번호 없이 금고를 열 수 있어요. 지문 정보는 이 기기에만 저장되고 백업 파일에는 담기지 않아요.</p>
+        <div class="bio-status-row">
+          <span class="bio-status-dot" id="bio-status-dot" aria-hidden="true"></span>
+          <span class="bio-status" id="bio-status">확인 중…</span>
+        </div>
+        <p id="bio-msg" class="form-error dark bio-info" role="alert" hidden></p>
+        <button type="button" id="btn-bio-register" class="btn btn-gold full"><span class="ico" data-icon="fingerprint" aria-hidden="true"></span><span id="btn-bio-register-label">지문 잠금 해제 등록</span></button>
+        <button type="button" id="btn-bio-remove" class="btn btn-outline-gold bio-remove" hidden>지문 해제</button>
+      </section>
+
       <section class="mng-section">
         <h3>암호화 백업</h3>
         <p class="mng-desc">모든 계정은 마스터 비밀번호로 암호화되어 저장됩니다. 파일로 내보내 다른 기기에 복원할 수 있어요.</p>
@@ -620,6 +680,13 @@ h1,h2,h3,p{margin:0}
 const STORAGE_KEY = 'pw_vault_v1';
 const KDF_ITERATIONS = 250000;
 const APP_ID = 'naegeumgo-vault';
+/* 지문 잠금 해제(WebAuthn) — 래핑된 마스터 비밀번호는 이 기기 로컬에만 저장하고 백업에는 넣지 않는다 */
+const BIO_STORAGE_KEY = 'pw_vault_bio_v1';
+const BIO_LOCAL_KEY_STORAGE = 'pw_vault_bio_key_v1';
+const BIO_IDB_NAME = 'naegeumgo-bio';
+const BIO_IDB_STORE = 'keys';
+const BIO_BANNER_DISMISS_KEY = 'pw_vault_bio_banner_dismissed_v1';
+const BIO_HKDF_INFO = 'naegeumgo-bio-wrap-v1';
 const CATEGORIES = ['포털·SNS','쇼핑','금융','업무·기타'];
 const LOGIN_TYPES = ['일반','카카오','네이버','구글','애플'];
 const LOGIN_CLASS = {'일반':'general','카카오':'kakao','네이버':'naver','구글':'google','애플':'apple'};
@@ -631,6 +698,8 @@ const dec = new TextDecoder();
 /* ==================== 상태 ==================== */
 const state = {
   key: null,
+  masterPw: null,
+  bioWrapKey: null,
   salt: null,
   iterations: 0,
   accounts: [],
@@ -661,6 +730,7 @@ const ICONS = {
   close: svgOpen('24 24') + '<path d="M6 6l12 12M18 6L6 18"/></svg>',
   download: svgOpen('24 24') + '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 19h16"/></svg>',
   upload: svgOpen('24 24') + '<path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M4 19h16"/></svg>',
+  fingerprint: svgOpen('24 24') + '<path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>',
   vault: svgOpen('24 24') + '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="4"/><path d="M12 8V6.4M12 17.6V16M8 12H6.4M17.6 12H16"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg>'
 };
 
@@ -679,6 +749,13 @@ function unb64(str){
   const u = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
   return u;
+}
+function b64u(bytes){
+  return b64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function unb64u(str){
+  const s = String(str || '').replace(/-/g, '+').replace(/_/g, '/');
+  return unb64(s + '='.repeat((4 - (s.length % 4)) % 4));
 }
 function uid(){
   const b = crypto.getRandomValues(new Uint8Array(8));
@@ -821,10 +898,415 @@ async function persist(){
   await saveVault(state.accounts, state.key, state.salt, state.iterations);
 }
 
+/* ==================== 지문 잠금 해제 (WebAuthn) ====================
+   등록: 마스터 비밀번호로 연 상태에서 플랫폼 인증기(지문/화면 잠금)로 패스키를 만들고,
+   - PRF 확장을 지원하면 prf 출력값을 HKDF-SHA256으로 래핑 키로 파생해 마스터 비밀번호를 AES-GCM 암호화
+   - 미지원이면 기기 로컬 래핑 키(IndexedDB의 non-extractable CryptoKey)로 AES-GCM 암호화
+   래핑 결과는 localStorage(pw_vault_bio_v1)에만 두며 백업 파일(.json)에는 포함되지 않는다. */
+function bioCryptoAvailable(){
+  return !!(window.PublicKeyCredential && navigator.credentials &&
+    typeof navigator.credentials.create === 'function' && typeof navigator.credentials.get === 'function' &&
+    window.crypto && crypto.subtle);
+}
+async function bioPlatformAvailable(){
+  if (!bioCryptoAvailable()) return false;
+  try {
+    if (typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === 'function') {
+      return !!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable());
+    }
+    return true;
+  } catch (e) { return false; }
+}
+function getBioRecord(){
+  try {
+    const raw = localStorage.getItem(BIO_STORAGE_KEY);
+    if (!raw) return null;
+    const rec = JSON.parse(raw);
+    if (!rec || rec.v !== 1) return null;
+    if (rec.method !== 'prf' && rec.method !== 'local') return null;
+    if (typeof rec.credId !== 'string' || !rec.credId || typeof rec.iv !== 'string' || typeof rec.ct !== 'string') return null;
+    if (rec.method === 'prf' && (typeof rec.prfSalt !== 'string' || !rec.prfSalt || typeof rec.hkdfSalt !== 'string')) return null;
+    return rec;
+  } catch (e) { return null; }
+}
+function bioEnrolled(){
+  return !!(getBioRecord() && readEnvelope());
+}
+/* --- 기기 로컬 래핑 키 (PRF 미지원 폴백) — IndexedDB에 non-extractable CryptoKey로 보관 --- */
+function idbOpen(){
+  return new Promise((res, rej) => {
+    if (!('indexedDB' in window)) { rej(new Error('no-idb')); return; }
+    let req;
+    try { req = indexedDB.open(BIO_IDB_NAME, 1); } catch (e) { rej(e); return; }
+    req.onupgradeneeded = () => { try { req.result.createObjectStore(BIO_IDB_STORE); } catch (e) {} };
+    req.onsuccess = () => res(req.result);
+    req.onerror = () => rej(req.error || new Error('idb'));
+    req.onblocked = () => rej(new Error('idb-blocked'));
+  });
+}
+async function idbPutLocalKey(key){
+  const db = await idbOpen();
+  try {
+    await new Promise((res, rej) => {
+      const tx = db.transaction(BIO_IDB_STORE, 'readwrite');
+      tx.objectStore(BIO_IDB_STORE).put(key, 'wrap');
+      tx.oncomplete = () => res();
+      tx.onerror = () => rej(tx.error || new Error('idb'));
+      tx.onabort = () => rej(tx.error || new Error('idb-abort'));
+    });
+  } finally { try { db.close(); } catch (e) {} }
+}
+async function idbGetLocalKey(){
+  const db = await idbOpen();
+  try {
+    return await new Promise((res, rej) => {
+      const tx = db.transaction(BIO_IDB_STORE, 'readonly');
+      const rq = tx.objectStore(BIO_IDB_STORE).get('wrap');
+      rq.onsuccess = () => res(rq.result || null);
+      rq.onerror = () => rej(rq.error || new Error('idb'));
+    });
+  } finally { try { db.close(); } catch (e) {} }
+}
+async function idbDeleteLocalKey(){
+  const db = await idbOpen();
+  try {
+    await new Promise((res) => {
+      try {
+        const tx = db.transaction(BIO_IDB_STORE, 'readwrite');
+        tx.objectStore(BIO_IDB_STORE).delete('wrap');
+        tx.oncomplete = () => res();
+        tx.onerror = () => res();
+      } catch (e) { res(); }
+    });
+  } finally { try { db.close(); } catch (e) {} }
+}
+async function loadLocalWrapKey(){
+  try { const k = await idbGetLocalKey(); if (k) return k; } catch (e) {}
+  const rawB64 = localStorage.getItem(BIO_LOCAL_KEY_STORAGE);
+  if (!rawB64) return null;
+  try {
+    return await crypto.subtle.importKey('raw', unb64(rawB64), { name:'AES-GCM' }, false, ['encrypt','decrypt']);
+  } catch (e) { return null; }
+}
+async function getOrCreateLocalWrapKey(){
+  const existing = await loadLocalWrapKey();
+  if (existing) return existing;
+  const key = await crypto.subtle.generateKey({ name:'AES-GCM', length:256 }, false, ['encrypt','decrypt']);
+  try { await idbPutLocalKey(key); return key; } catch (e) {}
+  // IndexedDB를 쓸 수 없는 환경: localStorage에 원본 키(base64) 보관
+  const rawKey = await crypto.subtle.generateKey({ name:'AES-GCM', length:256 }, true, ['encrypt','decrypt']);
+  const raw = await crypto.subtle.exportKey('raw', rawKey);
+  localStorage.setItem(BIO_LOCAL_KEY_STORAGE, b64(raw));
+  return rawKey;
+}
+async function clearLocalWrapKey(){
+  try { await idbDeleteLocalKey(); } catch (e) {}
+  try { localStorage.removeItem(BIO_LOCAL_KEY_STORAGE); } catch (e) {}
+}
+/* --- 래핑 키 파생 · AES-GCM 래핑 --- */
+async function deriveBioWrapKey(prfOutput, hkdfSaltB64){
+  const base = await crypto.subtle.importKey('raw', prfOutput, 'HKDF', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name:'HKDF', hash:'SHA-256', salt: unb64(hkdfSaltB64), info: enc.encode(BIO_HKDF_INFO) },
+    base,
+    { name:'AES-GCM', length:256 },
+    false,
+    ['encrypt','decrypt']
+  );
+}
+async function bioWrapPassword(wrapKey, password){
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name:'AES-GCM', iv }, wrapKey, enc.encode(password));
+  return { iv: b64(iv), ct: b64(ct) };
+}
+async function bioUnwrapPassword(wrapKey, rec){
+  const pt = await crypto.subtle.decrypt({ name:'AES-GCM', iv: unb64(rec.iv) }, wrapKey, unb64(rec.ct));
+  return dec.decode(pt);
+}
+/* --- WebAuthn 호출 --- */
+async function bioCreate(prfSalt){
+  const publicKey = {
+    challenge: crypto.getRandomValues(new Uint8Array(32)),
+    rp: { name: '내 금고' },
+    user: { id: crypto.getRandomValues(new Uint8Array(16)), name: 'naegeumgo-user', displayName: '내 금고' },
+    pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
+    authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred' },
+    timeout: 60000,
+    attestation: 'none',
+    extensions: { prf: { eval: { first: prfSalt } } }
+  };
+  const cred = await navigator.credentials.create({ publicKey });
+  if (!cred || !cred.rawId) throw new Error('no-credential');
+  let ext = {};
+  try { ext = cred.getClientExtensionResults ? cred.getClientExtensionResults() : {}; } catch (e) {}
+  const prf = ext && ext.prf;
+  const first = prf && prf.results && prf.results.first ? new Uint8Array(prf.results.first) : null;
+  return { credId: new Uint8Array(cred.rawId), first, prfEnabled: !!(prf && (prf.enabled || prf.results)) };
+}
+async function bioAssert(credIdBytes, prfSalt, withPrf){
+  const publicKey = {
+    challenge: crypto.getRandomValues(new Uint8Array(32)),
+    allowCredentials: [{ type:'public-key', id: credIdBytes, transports: ['internal'] }],
+    userVerification: 'required',
+    timeout: 60000
+  };
+  if (withPrf && prfSalt) publicKey.extensions = { prf: { eval: { first: prfSalt } } };
+  const assertion = await navigator.credentials.get({ publicKey });
+  if (!assertion) throw new Error('no-assertion');
+  let ext = {};
+  try { ext = assertion.getClientExtensionResults ? assertion.getClientExtensionResults() : {}; } catch (e) {}
+  const first = ext && ext.prf && ext.prf.results && ext.prf.results.first ? new Uint8Array(ext.prf.results.first) : null;
+  return { first };
+}
+/* --- 등록 / 해제 --- */
+let bioBusy = false;
+function setBioBusy(busy){
+  const btn = $('#btn-bio-register'), label = $('#btn-bio-register-label');
+  if (!btn) return;
+  if (busy) {
+    if (label && !btn.dataset.prevLabel) btn.dataset.prevLabel = label.textContent;
+    if (label) label.textContent = '지문 등록 중…';
+  } else if (label && btn.dataset.prevLabel) {
+    label.textContent = btn.dataset.prevLabel;
+    delete btn.dataset.prevLabel;
+  }
+  btn.disabled = busy;
+  btn.setAttribute('aria-busy', busy ? 'true' : 'false');
+}
+function setBioMsg(msg, isError){
+  const n = $('#bio-msg');
+  if (!n) return;
+  n.textContent = msg || '';
+  n.hidden = !msg;
+  n.classList.toggle('bio-info', !isError);
+}
+function hideBioMsg(){ setBioMsg('', false); }
+async function registerBiometric(){
+  if (bioBusy) return;
+  hideBioMsg();
+  if (state.key == null || !state.masterPw) { setBioMsg('먼저 금고를 열어 주세요.', true); return; }
+  const supported = await bioPlatformAvailable();
+  if (!supported) { setBioMsg('이 기기나 브라우저에서는 지문 잠금 해제를 지원하지 않습니다.', true); return; }
+  bioBusy = true;
+  setBioBusy(true);
+  let ok = false;
+  try {
+    const prfSalt = crypto.getRandomValues(new Uint8Array(32));
+    const hkdfSalt = crypto.getRandomValues(new Uint8Array(16));
+    const created = await bioCreate(prfSalt);
+    const credId = created.credId;
+    let prfOutput = created.first;
+    // 생성 시 prf 결과가 바로 오지 않으면, 같은 자격증명으로 get(prf.eval)을 한 번 더 실행해 평가한다
+    if (!prfOutput && created.prfEnabled) {
+      try {
+        const a = await bioAssert(credId, prfSalt, true);
+        if (a.first) prfOutput = a.first;
+      } catch (e2) { /* prf 평가 실패 → 기기 로컬 래핑 폴백 */ }
+    }
+    let method, wrapKey;
+    if (prfOutput && prfOutput.length >= 16) {
+      method = 'prf';
+      wrapKey = await deriveBioWrapKey(prfOutput, b64(hkdfSalt));
+    } else {
+      method = 'local';
+      wrapKey = await getOrCreateLocalWrapKey();
+    }
+    const wrapped = await bioWrapPassword(wrapKey, state.masterPw);
+    const rec = {
+      v: 1, method,
+      credId: b64u(credId),
+      hkdfSalt: b64(hkdfSalt),
+      prfSalt: method === 'prf' ? b64(prfSalt) : '',
+      iv: wrapped.iv, ct: wrapped.ct,
+      createdAt: new Date().toISOString(),
+      updatedAt: ''
+    };
+    localStorage.setItem(BIO_STORAGE_KEY, JSON.stringify(rec));
+    state.bioWrapKey = wrapKey;
+    if (method === 'prf') clearLocalWrapKey().catch(() => {});
+    try { localStorage.removeItem(BIO_BANNER_DISMISS_KEY); } catch (e) {}
+    ok = true;
+    showToast('지문 잠금 해제를 등록했습니다.');
+  } catch (err) {
+    const name = err && err.name;
+    if (name === 'NotAllowedError' || name === 'AbortError') setBioMsg('지문 등록이 취소되었습니다. 다시 시도해 주세요.', true);
+    else if (name === 'InvalidStateError') setBioMsg('이 기기에 이미 지문이 등록되어 있습니다. 지문 해제 후 다시 등록해 주세요.', true);
+    else if (name === 'NotSupportedError' || name === 'SecurityError' || name === 'ConstraintError') setBioMsg('이 기기나 브라우저에서는 지문 등록을 사용할 수 없습니다.', true);
+    else setBioMsg('지문을 등록하는 중 문제가 발생했습니다. 다시 시도해 주세요.', true);
+  } finally {
+    bioBusy = false;
+    setBioBusy(false);
+    if (ok) setBioMsg('', false);
+    refreshBioManageUI().catch(() => {});
+    refreshBioLockUI();
+    refreshVaultBioBanner().catch(() => {});
+  }
+}
+function removeBioRecord(){
+  try { localStorage.removeItem(BIO_STORAGE_KEY); } catch (e) {}
+  state.bioWrapKey = null;
+  clearLocalWrapKey().catch(() => {});
+  refreshBioLockUI();
+  refreshBioManageUI().catch(() => {});
+  refreshVaultBioBanner().catch(() => {});
+}
+/* --- 지문으로 잠금 해제 --- */
+let bioUnlocking = false;
+function bioError(reason){ const e = new Error(reason); e.bioReason = reason; return e; }
+function bioReasonOf(err){
+  if (err && err.bioReason) return err.bioReason;
+  const n = err && err.name;
+  if (n === 'NotAllowedError' || n === 'AbortError') return 'cancel';
+  if (n === 'NotSupportedError' || n === 'SecurityError' || n === 'ConstraintError') return 'unsupported';
+  return 'fail';
+}
+function bioFailMessage(reason){
+  switch (reason) {
+    case 'cancel': return '지문 인증이 취소되었습니다. 마스터 비밀번호로 열어 주세요.';
+    case 'unsupported': return '이 기기에서는 지문 인증을 사용할 수 없습니다. 마스터 비밀번호로 열어 주세요.';
+    case 'prf-missing': return '지문 인증 정보를 확인하지 못했습니다. 마스터 비밀번호로 열어 주세요.';
+    case 'no-local-key': return '이 기기의 지문 잠금 해제 키를 찾을 수 없습니다. 마스터 비밀번호로 연 뒤 다시 등록해 주세요.';
+    case 'stale': return '지문 잠금 해제 정보가 만료되어 해제했습니다. 마스터 비밀번호로 열어 주세요.';
+    default: return '지문 인증에 실패했습니다. 마스터 비밀번호로 열어 주세요.';
+  }
+}
+async function startBioUnlock(){
+  if (state.unlocking || bioUnlocking) return;
+  const rec = getBioRecord();
+  const env = readEnvelope();
+  if (!rec || !env) { openPinOverlay(); return; }
+  bioUnlocking = true;
+  const bioBtn = $('#btn-bio-unlock');
+  if (bioBtn) bioBtn.disabled = true;
+  try {
+    let wrapKey = null;
+    if (rec.method === 'prf') {
+      if (!rec.prfSalt) throw bioError('prf-missing');
+      const a = await bioAssert(unb64u(rec.credId), unb64(rec.prfSalt), true);
+      if (!a.first) throw bioError('prf-missing');
+      wrapKey = await deriveBioWrapKey(a.first, rec.hkdfSalt);
+    } else {
+      // PRF 미지원 폴백: 먼저 WebAuthn 지문 인증(get · userVerification required)을 통과해야 기기 로컬 키로 복호화한다
+      await bioAssert(unb64u(rec.credId), null, false);
+      wrapKey = await loadLocalWrapKey();
+      if (!wrapKey) throw bioError('no-local-key');
+    }
+    let pw;
+    try { pw = await bioUnwrapPassword(wrapKey, rec); }
+    catch (e) { throw bioError('stale'); }
+    const key = await deriveKey(pw, unb64(env.salt), env.iterations);
+    let rawAccounts;
+    try { rawAccounts = await decryptEnvelope(env, key); }
+    catch (e) { throw bioError('stale'); }
+    state.masterPw = pw;
+    state.key = key;
+    state.salt = env.salt;
+    state.iterations = env.iterations;
+    state.accounts = rawAccounts.map(normalizeAccount).filter(Boolean);
+    state.bioWrapKey = wrapKey;
+    closePinOverlay();
+    startUnlockAnimation();
+  } catch (err) {
+    const reason = bioReasonOf(err);
+    if (reason === 'stale') removeBioRecord();
+    openPinOverlay(bioFailMessage(reason));
+  } finally {
+    bioUnlocking = false;
+    if (bioBtn) bioBtn.disabled = false;
+  }
+}
+/* 마스터 비밀번호 변경 후: 지문 래핑을 새 비밀번호로 갱신(불가하면 등록 해제) */
+async function refreshBioAfterPasswordChange(newPw){
+  const rec = getBioRecord();
+  if (!rec) return 'none';
+  try {
+    let wrapKey = state.bioWrapKey;
+    if (!wrapKey) {
+      if (rec.method === 'prf') {
+        if (!rec.prfSalt) throw new Error('no-prf');
+        const a = await bioAssert(unb64u(rec.credId), unb64(rec.prfSalt), true);
+        if (!a.first) throw new Error('no-prf');
+        wrapKey = await deriveBioWrapKey(a.first, rec.hkdfSalt);
+      } else {
+        wrapKey = await loadLocalWrapKey();
+        if (!wrapKey) throw new Error('no-key');
+      }
+    }
+    const wrapped = await bioWrapPassword(wrapKey, newPw);
+    rec.v = 1;
+    rec.iv = wrapped.iv;
+    rec.ct = wrapped.ct;
+    rec.updatedAt = new Date().toISOString();
+    localStorage.setItem(BIO_STORAGE_KEY, JSON.stringify(rec));
+    state.bioWrapKey = wrapKey;
+    return 'updated';
+  } catch (e) {
+    removeBioRecord();
+    return 'removed';
+  }
+}
+/* --- 지문 UI 상태 반영 --- */
+function refreshBioLockUI(){
+  const on = bioEnrolled();
+  const bioBtn = $('#btn-bio-unlock');
+  const openBtn = $('#btn-open-vault');
+  if (!bioBtn || !openBtn) return;
+  bioBtn.hidden = !on;
+  if (!state.unlocking) bioBtn.disabled = false;
+  openBtn.classList.toggle('btn-bio-alt', on);
+  if (!state.unlocking) openBtn.textContent = on ? '비밀번호로 열기' : '금고 열기';
+  const heading = $('#lock-heading');
+  if (heading) heading.textContent = on ? '지문으로 금고를 열어 주세요' : '금고를 열려면 눌러 주세요';
+}
+async function refreshBioManageUI(){
+  const status = $('#bio-status');
+  if (!status) return;
+  const dot = $('#bio-status-dot');
+  const regBtn = $('#btn-bio-register');
+  const regLabel = $('#btn-bio-register-label');
+  const remBtn = $('#btn-bio-remove');
+  const section = $('#section-bio');
+  const rec = getBioRecord();
+  const supported = await bioPlatformAvailable();
+  if (rec) {
+    status.textContent = rec.method === 'prf'
+      ? '등록되어 있습니다 · 지문으로 금고를 열 수 있어요'
+      : '등록되어 있습니다 · 지문 인증 후 이 기기의 키로 금고를 열어요';
+    status.classList.remove('off');
+    if (dot) dot.classList.add('on');
+    if (regLabel) regLabel.textContent = '지문 다시 등록';
+    if (regBtn) { regBtn.hidden = !supported; regBtn.disabled = !supported; }
+    if (remBtn) remBtn.hidden = false;
+    if (section) section.dataset.bioMethod = rec.method;
+  } else {
+    status.textContent = supported ? '등록되지 않았습니다' : '이 기기나 브라우저에서는 지문 잠금 해제를 지원하지 않습니다';
+    status.classList.add('off');
+    if (dot) dot.classList.remove('on');
+    if (regLabel) regLabel.textContent = '지문 잠금 해제 등록';
+    if (regBtn) { regBtn.hidden = !supported; regBtn.disabled = !supported; }
+    if (remBtn) remBtn.hidden = true;
+    if (section) section.dataset.bioMethod = '';
+  }
+}
+function bioBannerDismissed(){
+  try { return localStorage.getItem(BIO_BANNER_DISMISS_KEY) === '1'; } catch (e) { return false; }
+}
+async function refreshVaultBioBanner(){
+  const b = $('#bio-banner');
+  if (!b) return;
+  if (bioEnrolled() || bioBannerDismissed() || state.key == null) { b.hidden = true; return; }
+  const supported = await bioPlatformAvailable();
+  b.hidden = !supported;
+}
+
 /* ==================== 잠금 화면 ==================== */
 function prepareLockScreen(){
   const env = readEnvelope();
-  $('#lock-hint').textContent = env ? '마스터 비밀번호로 안전하게 잠겨 있어요' : '처음이라면 눌러서 마스터 비밀번호를 설정하세요';
+  const bio = bioEnrolled();
+  $('#lock-hint').textContent = env
+    ? (bio ? '지문으로 빠르게 열거나 마스터 비밀번호로 열 수 있어요' : '마스터 비밀번호로 안전하게 잠겨 있어요')
+    : '처음이라면 눌러서 마스터 비밀번호를 설정하세요';
+  refreshBioLockUI();
 }
 function setLockNotice(msg){
   const n = $('#lock-notice');
@@ -835,6 +1317,8 @@ function resetPinForms(){
   const setup = $('#setup-form'), unlock = $('#unlock-form');
   setup.reset(); unlock.reset();
   hideError('#setup-error'); hideError('#unlock-error');
+  const bioHint = $('#unlock-bio-hint');
+  if (bioHint) { bioHint.hidden = true; bioHint.textContent = ''; }
   $('#setup-pw1').type = 'password'; $('#setup-pw2').type = 'password'; $('#unlock-pw').type = 'password';
   setEyeButton($('#setup-eye1'), false); setEyeButton($('#setup-eye2'), false); setEyeButton($('#unlock-eye'), false);
   setBusy($('#setup-submit'), false, '설정하고 금고 열기');
@@ -844,12 +1328,16 @@ function closePinOverlay(){
   $('#pin-overlay').hidden = true;
   syncModalOpen();
 }
-function openPinOverlay(){
+function openPinOverlay(bioMsg){
   if (state.unlocking) return;
   resetPinForms();
   const env = readEnvelope();
   $('#setup-form').hidden = !!env;
   $('#unlock-form').hidden = !env;
+  const bioHint = $('#unlock-bio-hint');
+  if (bioHint) { bioHint.textContent = bioMsg || ''; bioHint.hidden = !bioMsg; }
+  const unlockBioBtn = $('#unlock-bio-btn');
+  if (unlockBioBtn) unlockBioBtn.hidden = !(env && bioEnrolled());
   $('#pin-overlay').hidden = false;
   syncModalOpen();
   setTimeout(() => {
@@ -880,7 +1368,7 @@ async function submitSetup(e){
     const key = await deriveKey(p1, salt, KDF_ITERATIONS);
     const saltB64 = b64(salt);
     await saveVault([], key, saltB64, KDF_ITERATIONS);
-    state.key = key; state.salt = saltB64; state.iterations = KDF_ITERATIONS; state.accounts = [];
+    state.key = key; state.masterPw = p1; state.salt = saltB64; state.iterations = KDF_ITERATIONS; state.accounts = [];
     $('#setup-form').reset();
     closePinOverlay();
     startUnlockAnimation();
@@ -917,6 +1405,7 @@ async function submitUnlock(e){
       return;
     }
     state.key = key;
+    state.masterPw = pw;
     state.salt = env.salt;
     state.iterations = env.iterations;
     state.accounts = rawAccounts.map(normalizeAccount).filter(Boolean);
@@ -953,11 +1442,13 @@ function startUnlockAnimation(){
   if (state.unlocking) return;
   state.unlocking = true;
   const btnOpen = $('#btn-open-vault');
+  const bioBtn = $('#btn-bio-unlock');
   const doorBtn = $('#vault-door-btn');
   const layer = $('#unlock-video-layer');
   const video = $('#vault-video');
   const skip = $('#btn-skip-video');
   btnOpen.disabled = true; btnOpen.textContent = '여는 중…';
+  if (bioBtn) bioBtn.disabled = true;
   doorBtn.disabled = true;
   unlockVideo.bridged = false;
   unlockVideo.startedAt = 0;
@@ -1043,7 +1534,10 @@ function finishUnlockVideo(){
   vault.classList.remove('is-bridging', 'is-revealed');
   state.unlocking = false;
   const btnOpen = $('#btn-open-vault');
-  if (btnOpen) { btnOpen.disabled = false; btnOpen.textContent = '금고 열기'; }
+  prepareLockScreen();
+  if (btnOpen) btnOpen.disabled = false;
+  const bioBtn = $('#btn-bio-unlock');
+  if (bioBtn) bioBtn.disabled = false;
   const doorBtn = $('#vault-door-btn');
   if (doorBtn) doorBtn.disabled = false;
   if (pendingImportRaw) {
@@ -1065,12 +1559,15 @@ function enterVault(){
   state.filter = '전체';
   syncChips();
   render();
+  refreshVaultBioBanner();
   window.scrollTo(0, 0);
 }
 
 function lockVault(notice){
   // 메모리상의 복호화된 목록과 키를 모두 비운다
   state.key = null;
+  state.masterPw = null;
+  state.bioWrapKey = null;
   state.salt = null;
   state.iterations = 0;
   state.accounts = [];
@@ -1117,8 +1614,10 @@ function lockVault(notice){
   resetUnlockVideo();
   $('#vault-door-btn').disabled = false;
   const btnOpen = $('#btn-open-vault');
-  btnOpen.disabled = false; btnOpen.textContent = '금고 열기';
+  btnOpen.disabled = false;
   prepareLockScreen();
+  const bb = $('#bio-banner');
+  if (bb) bb.hidden = true;
   setLockNotice(notice || '');
   window.scrollTo(0, 0);
   syncModalOpen();
@@ -1405,6 +1904,7 @@ function askResetStep2(){
     danger: true,
     onConfirm: () => {
       try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      removeBioRecord();  // 지문 등록 정보(로컬 래핑 키 포함)도 함께 삭제
       lockVault('금고를 초기화했습니다. 새 마스터 비밀번호를 설정해 주세요.');
       showToast('금고를 초기화했습니다.', 'light');
     }
@@ -1414,11 +1914,13 @@ function askResetStep2(){
 /* ==================== 관리 / 백업 ==================== */
 function openManageSheet(){
   hideError('#chg-error');
+  hideBioMsg();
   $('#chg-current').value = '';
   $('#chg-new').value = '';
   $('#chg-new2').value = '';
   $('#sheet-manage').hidden = false;
   syncModalOpen();
+  refreshBioManageUI().catch(() => {});
 }
 function closeManageSheet(){
   $('#sheet-manage').hidden = true;
@@ -1481,13 +1983,16 @@ function handleImportText(text){
     message: '이 백업 파일로 금고를 복원할까요?\n현재 금고의 계정 ' + state.accounts.length + '개는 백업 내용으로 바뀝니다.',
     confirmText: '복원',
     onConfirm: () => {
+      const hadBio = !!getBioRecord();
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(vault));
       } catch (e) {
         showToast('백업을 저장하지 못했습니다.');
         return;
       }
-      lockVault('백업을 복원했습니다. 백업 당시의 마스터 비밀번호로 금고를 열어 주세요.');
+      // 백업의 마스터 비밀번호는 기존과 다를 수 있으므로 지문 래핑을 무효화한다
+      if (hadBio) removeBioRecord();
+      lockVault('백업을 복원했습니다. 백업 당시의 마스터 비밀번호로 금고를 열어 주세요.' + (hadBio ? '\n지문 잠금 해제는 다시 등록해 주세요.' : ''));
       showToast('백업을 복원했습니다.', 'light');
     }
   });
@@ -1519,9 +2024,19 @@ async function changeMasterPassword(){
     const saltB64 = b64(salt);
     const newKey = await deriveKey(n1, salt, KDF_ITERATIONS);
     await saveVault(state.accounts, newKey, saltB64, KDF_ITERATIONS);
-    state.key = newKey; state.salt = saltB64; state.iterations = KDF_ITERATIONS;
+    state.key = newKey; state.masterPw = n1; state.salt = saltB64; state.iterations = KDF_ITERATIONS;
     $('#chg-current').value = ''; $('#chg-new').value = ''; $('#chg-new2').value = '';
-    showToast('마스터 비밀번호를 변경했습니다.');
+    // 지문 등록이 있으면 새 비밀번호로 래핑을 갱신하고, 갱신할 수 없으면 등록을 해제한다
+    const bioResult = await refreshBioAfterPasswordChange(n1);
+    if (bioResult === 'removed') {
+      showToast('마스터 비밀번호를 변경했습니다. 지문 잠금 해제는 다시 등록해 주세요.');
+    } else {
+      showToast('마스터 비밀번호를 변경했습니다.');
+    }
+    if (!$('#sheet-manage').hidden) {
+      if (bioResult === 'removed') { await refreshBioManageUI(); setBioMsg('마스터 비밀번호가 변경되어 지문 잠금 해제를 다시 등록해야 합니다.', true); }
+      else if (bioResult === 'updated') { await refreshBioManageUI(); setBioMsg('지문 잠금 해제를 새 마스터 비밀번호로 갱신했습니다.', false); }
+    }
   } catch (err) {
     showError('#chg-error', '비밀번호를 변경하는 중 문제가 발생했습니다. 다시 시도해 주세요.');
   } finally {
@@ -1531,9 +2046,12 @@ async function changeMasterPassword(){
 
 /* ==================== 이벤트 바인딩 ==================== */
 function bindEvents(){
-  // 잠금 화면
-  $('#vault-door-btn').addEventListener('click', openPinOverlay);
-  $('#btn-open-vault').addEventListener('click', openPinOverlay);
+  // 잠금 화면: 지문 등록 시 금고 문 터치 → 지문 인증 우선, 그 외엔 비밀번호 입력창
+  const onLockDoorRequest = () => { if (bioEnrolled()) startBioUnlock(); else openPinOverlay(); };
+  $('#vault-door-btn').addEventListener('click', onLockDoorRequest);
+  $('#btn-open-vault').addEventListener('click', () => openPinOverlay());
+  $('#btn-bio-unlock').addEventListener('click', startBioUnlock);
+  $('#unlock-bio-btn').addEventListener('click', () => { closePinOverlay(); startBioUnlock(); });
   // 잠금 해제 영상: 건너뛰기 · 오류 · 종료
   $('#btn-skip-video').addEventListener('click', bridgeToVault);
   $('#vault-video').addEventListener('error', () => { if (state.unlocking && !unlockVideo.bridged) bridgeToVault(); });
@@ -1636,6 +2154,19 @@ function bindEvents(){
   $('#btn-change-pw').addEventListener('click', changeMasterPassword);
   $('#btn-reset').addEventListener('click', askResetStep1);
 
+  // 지문 잠금 해제(관리 시트 · 안내 배너)
+  $('#btn-bio-register').addEventListener('click', registerBiometric);
+  $('#btn-bio-remove').addEventListener('click', () => {
+    hideBioMsg();
+    removeBioRecord();
+    showToast('지문 잠금 해제를 해제했습니다.');
+  });
+  $('#bio-banner-register').addEventListener('click', () => { openManageSheet(); registerBiometric(); });
+  $('#bio-banner-close').addEventListener('click', () => {
+    try { localStorage.setItem(BIO_BANNER_DISMISS_KEY, '1'); } catch (e) {}
+    $('#bio-banner').hidden = true;
+  });
+
   // 백업 파일 선택
   $('#import-file').addEventListener('change', async () => {
     const file = $('#import-file').files && $('#import-file').files[0];
@@ -1686,11 +2217,21 @@ function bindEvents(){
 }
 
 /* ==================== 서비스 워커 ==================== */
+let swReloaded = false;
 function registerSW(){
   if (!('serviceWorker' in navigator)) return;
   if (!/^https?:$/.test(location.protocol)) return;
   const doRegister = () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    const hadController = !!navigator.serviceWorker.controller;
+    // 새 버전 서비스 워커가 제어를 넘겨받으면 즉시 새 앱 셸로 다시 연다(첫 설치 때는 새로고침하지 않음)
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || swReloaded) return;
+      swReloaded = true;
+      location.reload();
+    });
+    navigator.serviceWorker.register('./sw.js').then((reg) => {
+      try { reg.update(); } catch (e) {}
+    }).catch(() => {});
   };
   if (document.readyState === 'complete') doRegister();
   else window.addEventListener('load', doRegister);

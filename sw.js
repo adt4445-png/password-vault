@@ -1,6 +1,6 @@
 /* 내 금고 service worker — 오프라인 앱 셸만 캐시한다.
    모든 계정 데이터는 이 기기의 localStorage에만 암호화되어 저장되며 어디로도 전송되지 않는다. */
-const CACHE = "naegeumgo-v3";
+const CACHE = "naegeumgo-v4";
 const ASSETS = [
   "./",
   "./index.html",
@@ -14,7 +14,10 @@ const ASSETS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE)
+      // HTTP 캐시를 건너뛰고 새 배포 파일을 바로 받아 새 버전이 즉시 적용되게 한다
+      .then((cache) => cache.addAll(ASSETS.map((url) => new Request(url, { cache: "reload" }))))
+      .then(() => self.skipWaiting())
   );
 });
 
