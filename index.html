@@ -112,12 +112,12 @@ h1,h2,h3,p{margin:0}
 }
 /* 시크릿 트리거: 로고 4시 방향(오른쪽 아래 T 부근)만 반응하는 보이지 않는 투명 히트박스.
    로고의 다른 곳(9시·12시·중앙 등)을 눌러도 아무 일도 일어나지 않는다.
-   이 히트박스를 3초(3000ms) 동안 길게 누르면 잠금 해제가 시작된다. */
+   이 히트박스를 2.2초(2200ms) 동안 길게 누르면 잠금 해제가 시작된다. */
 .secret-unlock-btn{
-  position:absolute;right:-8px;bottom:-14px;width:64px;height:64px;
+  position:absolute;right:-20px;bottom:-24px;width:100px;height:88px;
   appearance:none;border:0;padding:0;margin:0;background:transparent;
   opacity:0;cursor:default;pointer-events:auto;
-  touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  touch-action:none;-webkit-tap-highlight-color:transparent;
   -webkit-touch-callout:none;user-select:none;-webkit-user-select:none;
 }
 .secret-unlock-btn:focus{outline:none}
@@ -1232,10 +1232,10 @@ async function refreshVaultBioBanner(){
 }
 
 /* ==================== 잠금 화면 ==================== */
-/* 시크릿 트리거: 로고 4시 방향 히트박스를 3초(3000ms) 동안 길게 누르면 잠금 해제를 시작한다.
-   짧게 탭하거나 3초 전에 떼면 아무 일도 일어나지 않는다. 손가락이 15px 이내로 흔들려도 계속 누르는 것으로 본다. */
-const SECRET_HOLD_MS = 3000;
-const SECRET_HOLD_MOVE_PX = 15;
+/* 시크릿 트리거: 로고 4시 방향 히트박스를 2.2초(2200ms) 동안 길게 누르면 잠금 해제를 시작한다.
+   짧게 탭하거나 2.2초 전에 떼면 아무 일도 일어나지 않는다. 손가락이 32px 이내로 흔들려도 계속 누르는 것으로 본다. */
+const SECRET_HOLD_MS = 2200;
+const SECRET_HOLD_MOVE_PX = 32;
 let secretHoldTimer = 0;
 let secretHoldStart = null;
 function cancelSecretHold(){
@@ -1253,6 +1253,7 @@ function beginSecretHold(e){
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   if (e.isPrimary === false) return;
   cancelSecretHold();
+  try { e.currentTarget?.setPointerCapture?.(e.pointerId); } catch (_) {}
   secretHoldStart = { x: e.clientX, y: e.clientY, pointerId: e.pointerId };
   secretHoldTimer = setTimeout(fireSecretUnlock, SECRET_HOLD_MS);
 }
@@ -1268,14 +1269,11 @@ function bindSecretUnlock(){
   btn.addEventListener('pointermove', moveSecretHold);
   btn.addEventListener('pointerup', cancelSecretHold);
   btn.addEventListener('pointercancel', cancelSecretHold);
-  btn.addEventListener('pointerleave', cancelSecretHold);
   btn.addEventListener('dragstart', e => e.preventDefault());
   btn.addEventListener('selectstart', e => e.preventDefault());
   btn.addEventListener('click', e => e.preventDefault());  // 짧은 탭은 무시
   const lock = $('#screen-lock');
   if (lock) lock.addEventListener('contextmenu', e => e.preventDefault());
-  // 롱프레스 중 브라우저 기본 동작(텍스트 선택·이미지 저장 메뉴) 차단
-  btn.addEventListener('touchstart', e => { e.preventDefault(); }, { passive: false });
 }
 function prepareLockScreen(){
   cancelSecretHold();
