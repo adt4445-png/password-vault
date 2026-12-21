@@ -98,29 +98,48 @@ h1,h2,h3,p{margin:0}
 }
 .lock-inner button{pointer-events:auto}
 
-/* 정중앙 VAULT 로고 — 잠금 화면에는 로고만 보이고 버튼은 없다 */
+/* 정중앙 VAULT 로고 + 바로 아래 슬림 LOGIN 버튼 — 화면 정중앙(약간 상단 균형)에 놓인다 */
 .lock-center{
-  position:relative;z-index:2;display:flex;align-items:center;justify-content:center;
+  position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:clamp(18px, 2.4vh, 24px);
   pointer-events:none;
 }
 .lock-logo-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;pointer-events:none;
   -webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .lock-logo-img{
-  display:block;width:clamp(190px, 58vw, 236px);max-width:100%;height:auto;
+  display:block;width:clamp(154px, 46vw, 188px);max-width:100%;height:auto;
   user-select:none;-webkit-user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none;pointer-events:none;
   filter:drop-shadow(0 0 22px rgba(212,175,55,.16));
 }
-/* 시크릿 트리거: 로고 4시 방향(오른쪽 아래 T 부근)만 반응하는 보이지 않는 투명 히트박스.
-   로고의 다른 곳(9시·12시·중앙 등)을 눌러도 아무 일도 일어나지 않는다.
-   이 히트박스를 2.2초(2200ms) 동안 길게 누르면 잠금 해제가 시작된다. */
-.secret-unlock-btn{
-  position:absolute;right:-20px;bottom:-24px;width:100px;height:88px;
-  appearance:none;border:0;padding:0;margin:0;background:transparent;
-  opacity:0;cursor:default;pointer-events:auto;
-  touch-action:none;-webkit-tap-highlight-color:transparent;
-  -webkit-touch-callout:none;user-select:none;-webkit-user-select:none;
+.lock-actions{display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none}
+/* 슬림 LOGIN 버튼: 한 번의 일반 클릭(tap)으로 잠금 해제가 시작된다. 터치 접근성 44px 유지 · 영문 미니멀 */
+.lock-login-btn{
+  pointer-events:auto;appearance:none;margin:0;
+  height:44px;min-height:44px;min-width:128px;padding:0 22px;
+  display:inline-flex;align-items:center;justify-content:center;
+  border-radius:999px;border:1px solid rgba(212,175,55,.55);
+  background:linear-gradient(135deg,rgba(243,216,130,.16) 0%,rgba(212,175,55,.07) 55%,rgba(184,142,40,.05) 100%);
+  color:#F0D67E;font-size:12.5px;font-weight:700;letter-spacing:.2em;text-indent:.2em;
+  white-space:nowrap;
+  box-shadow:0 4px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,246,216,.16);
+  transition:transform .12s ease,filter .12s ease,border-color .15s ease,background .15s ease;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent;
 }
-.secret-unlock-btn:focus{outline:none}
+.lock-login-btn:hover:not(:disabled){filter:brightness(1.08);border-color:rgba(232,197,90,.8)}
+.lock-login-btn:active:not(:disabled){transform:scale(.96)}
+.lock-login-btn:focus-visible{outline:2px solid var(--gold-bright);outline-offset:3px}
+.lock-login-btn:disabled{opacity:.5;cursor:default}
+.lock-login-sub{
+  pointer-events:auto;appearance:none;background:transparent;border:0;margin:0;
+  min-height:44px;min-width:44px;padding:0 12px;
+  display:inline-flex;align-items:center;justify-content:center;
+  color:rgba(212,175,55,.68);font-size:11.5px;font-weight:600;letter-spacing:.14em;text-indent:.14em;
+  white-space:nowrap;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  transition:color .15s ease;
+}
+.lock-login-sub:hover{color:var(--gold-bright)}
+.lock-login-sub:focus-visible{outline:2px solid var(--gold-bright);outline-offset:2px}
+.lock-login-sub:disabled{opacity:.5;cursor:default}
 
 .lock-bottom{
   width:100%;max-width:330px;display:flex;flex-direction:column;align-items:center;text-align:center;pointer-events:none;
@@ -382,11 +401,11 @@ h1,h2,h3,p{margin:0}
 @media (max-width:350px){
   .v-brand h1{font-size:20px}
   .h-btn{padding:0 8px;font-size:12px}
-  .lock-logo-img{width:clamp(170px, 56vw, 220px)}
+  .lock-logo-img{width:clamp(136px, 44vw, 166px)}
 }
 /* 짧은 화면: 로고가 화면 밖으로 넘치지 않게 줄인다 */
 @media (max-height:620px){
-  .lock-logo-img{width:clamp(150px, 46vw, 200px)}
+  .lock-logo-img{width:clamp(124px, 40vw, 152px)}
 }
 </style>
 </head>
@@ -401,8 +420,12 @@ h1,h2,h3,p{margin:0}
   <div class="lock-center" id="lock-center">
     <div class="lock-logo-wrap" id="lock-logo-wrap">
       <img id="vault-logo-img" class="lock-logo-img" src="vault-logo.png" alt="VAULT" width="730" height="193" draggable="false" decoding="async" fetchpriority="high">
-      <!-- 시크릿 트리거: 로고 4시 방향(오른쪽 아래 T 부근)만 반응하는 보이지 않는 투명 히트박스 -->
-      <button type="button" id="secret-unlock-btn" class="secret-unlock-btn" aria-label="금고 열기"></button>
+    </div>
+    <!-- VAULT 로고 바로 아래 슬림 LOGIN 버튼 (지문 등록 시 BIOMETRIC LOGIN + 보조 링크 PASSWORD LOGIN) -->
+    <div class="lock-actions" id="lock-actions">
+      <button type="button" id="btn-open-vault" class="lock-login-btn">LOGIN</button>
+      <button type="button" id="btn-bio-unlock" class="lock-login-btn" hidden>BIOMETRIC LOGIN</button>
+      <button type="button" id="btn-pin-fallback" class="lock-login-sub" hidden>PASSWORD LOGIN</button>
     </div>
   </div>
 
@@ -1089,6 +1112,7 @@ async function registerBiometric(){
     if (ok) setBioMsg('', false);
     refreshBioManageUI().catch(() => {});
     refreshVaultBioBanner().catch(() => {});
+    refreshLockLoginUI();
   }
 }
 function removeBioRecord(){
@@ -1097,6 +1121,7 @@ function removeBioRecord(){
   clearLocalWrapKey().catch(() => {});
   refreshBioManageUI().catch(() => {});
   refreshVaultBioBanner().catch(() => {});
+  refreshLockLoginUI();
 }
 /* --- 지문으로 잠금 해제 --- */
 let bioUnlocking = false;
@@ -1232,51 +1257,32 @@ async function refreshVaultBioBanner(){
 }
 
 /* ==================== 잠금 화면 ==================== */
-/* 시크릿 트리거: 로고 4시 방향 히트박스를 2.2초(2200ms) 동안 길게 누르면 잠금 해제를 시작한다.
-   짧게 탭하거나 2.2초 전에 떼면 아무 일도 일어나지 않는다. 손가락이 32px 이내로 흔들려도 계속 누르는 것으로 본다. */
-const SECRET_HOLD_MS = 2200;
-const SECRET_HOLD_MOVE_PX = 32;
-let secretHoldTimer = 0;
-let secretHoldStart = null;
-function cancelSecretHold(){
-  if (secretHoldTimer) { clearTimeout(secretHoldTimer); secretHoldTimer = 0; }
-  secretHoldStart = null;
+/* 잠금 해제는 VAULT 로고 바로 아래 슬림 LOGIN 버튼을 한 번 클릭(탭)하면 즉시 시작된다.
+   지문 미등록: LOGIN → 마스터 비밀번호 입력창 · 지문 등록: BIOMETRIC LOGIN(지문 인증 우선) + PASSWORD LOGIN(비밀번호 입력). */
+function setLockButtonsDisabled(disabled){
+  ['#btn-open-vault', '#btn-bio-unlock', '#btn-pin-fallback'].forEach(sel => {
+    const b = $(sel);
+    if (b) b.disabled = disabled;
+  });
 }
-function fireSecretUnlock(){
-  secretHoldTimer = 0;
-  secretHoldStart = null;
-  try { if (navigator.vibrate) navigator.vibrate(30); } catch (e) {}
-  if (bioEnrolled()) startBioUnlock(); else openPinOverlay();
+function refreshLockLoginUI(){
+  const loginBtn = $('#btn-open-vault');
+  const bioBtn = $('#btn-bio-unlock');
+  const pwBtn = $('#btn-pin-fallback');
+  if (!loginBtn) return;
+  const enrolled = bioEnrolled();
+  loginBtn.hidden = enrolled;
+  if (bioBtn) bioBtn.hidden = !enrolled;
+  if (pwBtn) pwBtn.hidden = !enrolled;
+  setLockButtonsDisabled(false);
 }
-function beginSecretHold(e){
+function startLockLogin(){
   if (state.unlocking) return;
-  if (e.pointerType === 'mouse' && e.button !== 0) return;
-  if (e.isPrimary === false) return;
-  cancelSecretHold();
-  try { e.currentTarget?.setPointerCapture?.(e.pointerId); } catch (_) {}
-  secretHoldStart = { x: e.clientX, y: e.clientY, pointerId: e.pointerId };
-  secretHoldTimer = setTimeout(fireSecretUnlock, SECRET_HOLD_MS);
-}
-function moveSecretHold(e){
-  if (!secretHoldStart || e.pointerId !== secretHoldStart.pointerId) return;
-  const dx = e.clientX - secretHoldStart.x, dy = e.clientY - secretHoldStart.y;
-  if (Math.sqrt(dx * dx + dy * dy) > SECRET_HOLD_MOVE_PX) cancelSecretHold();
-}
-function bindSecretUnlock(){
-  const btn = $('#secret-unlock-btn');
-  if (!btn) return;
-  btn.addEventListener('pointerdown', beginSecretHold);
-  btn.addEventListener('pointermove', moveSecretHold);
-  btn.addEventListener('pointerup', cancelSecretHold);
-  btn.addEventListener('pointercancel', cancelSecretHold);
-  btn.addEventListener('dragstart', e => e.preventDefault());
-  btn.addEventListener('selectstart', e => e.preventDefault());
-  btn.addEventListener('click', e => e.preventDefault());  // 짧은 탭은 무시
-  const lock = $('#screen-lock');
-  if (lock) lock.addEventListener('contextmenu', e => e.preventDefault());
+  if (bioEnrolled()) startBioUnlock();
+  else openPinOverlay();
 }
 function prepareLockScreen(){
-  cancelSecretHold();
+  refreshLockLoginUI();
 }
 function setLockNotice(msg){
   const n = $('#lock-notice');
@@ -1411,11 +1417,10 @@ function resetUnlockVideo(){
 function startUnlockAnimation(){
   if (state.unlocking) return;
   state.unlocking = true;
-  const secretBtn = $('#secret-unlock-btn');
   const layer = $('#unlock-video-layer');
   const video = $('#vault-video');
   const skip = $('#btn-skip-video');
-  if (secretBtn) secretBtn.disabled = true;
+  setLockButtonsDisabled(true);
   unlockVideo.bridged = false;
   unlockVideo.startedAt = 0;
   unlockVideo.t0 = performance.now();
@@ -1500,8 +1505,6 @@ function finishUnlockVideo(){
   vault.classList.remove('is-bridging', 'is-revealed');
   state.unlocking = false;
   prepareLockScreen();
-  const secretBtn = $('#secret-unlock-btn');
-  if (secretBtn) secretBtn.disabled = false;
   if (pendingImportRaw) {
     const raw = pendingImportRaw;
     pendingImportRaw = null;
@@ -1574,8 +1577,6 @@ function lockVault(notice){
   $('#screen-lock').hidden = false;
   updateThemeColor('lock');
   resetUnlockVideo();
-  const secretBtn = $('#secret-unlock-btn');
-  if (secretBtn) secretBtn.disabled = false;
   prepareLockScreen();
   const bb = $('#bio-banner');
   if (bb) bb.hidden = true;
@@ -2007,8 +2008,10 @@ async function changeMasterPassword(){
 
 /* ==================== 이벤트 바인딩 ==================== */
 function bindEvents(){
-  // 잠금 화면: 로고 4시 방향 시크릿 히트박스를 3초 길게 누르면 — 지문 등록 시 지문 인증 우선, 미등록 시 비밀번호 입력창
-  bindSecretUnlock();
+  // 잠금 화면: VAULT 로고 바로 아래 슬림 LOGIN 버튼을 한 번 클릭(탭)하면 즉시 잠금 해제 시작
+  $('#btn-open-vault').addEventListener('click', startLockLogin);
+  $('#btn-bio-unlock').addEventListener('click', () => { if (!state.unlocking && !bioUnlocking) startBioUnlock(); });
+  $('#btn-pin-fallback').addEventListener('click', () => { if (!state.unlocking) openPinOverlay(); });
   $('#unlock-bio-btn').addEventListener('click', () => { closePinOverlay(); startBioUnlock(); });
   // 잠금 해제 영상: 건너뛰기 · 오류 · 종료
   $('#btn-skip-video').addEventListener('click', bridgeToVault);
