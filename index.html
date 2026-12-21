@@ -96,87 +96,63 @@ h1,h2,h3,p{margin:0}
 .icon-btn:active{transform:scale(.92)}
 .icon-btn:focus-visible{outline:2px solid var(--gold-2);outline-offset:1px}
 
-/* ============ 잠금 화면 (실사 3D 금고실 × 골드) ============ */
+/* ============ 잠금 화면 (딥 블랙 × 샴페인 골드 VAULT) ============ */
 .screen{min-height:100vh;min-height:100dvh;width:100%;position:relative}
 .lock-screen{
   position:fixed;inset:0;width:100%;height:100vh;height:100dvh;overflow:hidden;
-  color-scheme:dark;color:#F5F1E6;background:#0B0B0D;
+  color-scheme:dark;color:#F5F1E6;background:#09090B;
   display:flex;align-items:stretch;justify-content:center;
   animation:lockIn .55s ease both;
 }
 @keyframes lockIn{from{opacity:0}to{opacity:1}}
-
-/* 실사 3D 금고실 배경 — 원본 756×1344 비율 그대로 화면을 꽉 채운다(cover) */
-.vault-room{position:fixed;inset:0;z-index:0;overflow:hidden;background:#0B0B0D;pointer-events:none}
-.vault-room-frame{
-  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-  width:max(100vw, calc(100vh * 756 / 1344));
-  height:max(100vh, calc(100vw * 1344 / 756));
-  width:max(100vw, calc(100dvh * 756 / 1344));
-  height:max(100dvh, calc(100vw * 1344 / 756));
-}
-.vault-room-img{width:100%;height:100%;display:block;object-fit:cover;object-position:center;
-  user-select:none;-webkit-user-select:none;-webkit-user-drag:none;pointer-events:none}
-/* 원형 금고 문 위에 얹는 투명 클릭 핫스팟 (원형 문 중심 49.0% / 58.1%, 지름 76%) */
-.vault-door-btn{
-  position:absolute;left:49.0%;top:58.1%;width:76%;aspect-ratio:1/1;transform:translate(-50%,-50%);
-  padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;
-  pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
-}
-.vault-door-btn::before{
-  content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
-  background:radial-gradient(circle,rgba(255,241,196,0) 52%,rgba(250,226,150,.26) 76%,rgba(255,241,196,0) 100%);
-  opacity:.4;transition:opacity .28s ease,transform .28s ease;animation:doorBreath 4.2s ease-in-out infinite;
-}
-.vault-door-btn:hover::before,.vault-door-btn:focus-visible::before{opacity:1;animation:none}
-.vault-door-btn:active::before{opacity:1;animation:none;transform:scale(.975)}
-.vault-door-btn:focus-visible{outline:3px solid rgba(246,227,161,.85);outline-offset:4px}
-.vault-door-btn[disabled]{cursor:default}
-@keyframes doorBreath{0%,100%{opacity:.32}50%{opacity:.82}}
-
-/* 상·하단 어두운 그라데이션 스크림으로 실사 배경 위 텍스트 가독성 확보 */
-.lock-scrim{position:absolute;left:0;right:0;z-index:1;pointer-events:none}
-.lock-scrim-top{top:0;height:40%;background:linear-gradient(180deg,rgba(6,5,3,.82) 0%,rgba(6,5,3,.66) 40%,rgba(6,5,3,.30) 70%,rgba(6,5,3,0) 100%)}
-.lock-scrim-bottom{bottom:0;height:54%;background:linear-gradient(0deg,rgba(4,3,2,.92) 0%,rgba(4,3,2,.74) 30%,rgba(4,3,2,.38) 62%,rgba(4,3,2,0) 100%)}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
 .lock-inner{
   width:100%;max-width:440px;height:100%;
-  display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;
-  padding:calc(30px + env(safe-area-inset-top)) 22px calc(22px + env(safe-area-inset-bottom));
-  position:relative;z-index:2;pointer-events:none;
+  text-align:center;position:relative;z-index:2;pointer-events:none;
 }
 .lock-inner button{pointer-events:auto}
-.lock-brand{display:flex;flex-direction:column;align-items:center}
-.lock-emblem{width:30px;height:30px;margin:0 auto 8px;color:#F1D57E;filter:drop-shadow(0 2px 8px rgba(0,0,0,.65))}
-.lock-title{
-  font-family:var(--font-serif);font-size:36px;font-weight:800;letter-spacing:.16em;text-indent:.16em;line-height:1.2;
-  background:linear-gradient(118deg,#E8C55A 0%,#F6E3A1 24%,#FFF6D6 50%,#F6E3A1 76%,#E8C55A 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
-  filter:drop-shadow(0 2px 10px rgba(0,0,0,.72)) drop-shadow(0 0 18px rgba(232,197,90,.28));
-}
-.lock-flourish{display:flex;align-items:center;justify-content:center;gap:10px;margin:9px auto 0;width:170px}
-.lock-flourish span{height:1px;flex:1;background:linear-gradient(90deg,rgba(243,216,130,0),rgba(243,216,130,.72))}
-.lock-flourish span:last-child{background:linear-gradient(90deg,rgba(243,216,130,.72),rgba(243,216,130,0))}
-.lock-flourish i{font-style:normal;font-size:8px;color:#F3D882;line-height:1;text-shadow:0 1px 6px rgba(0,0,0,.6)}
-.lock-sub{margin:8px 0 0;font-size:13.5px;color:#F3EAD2;letter-spacing:.02em;font-weight:500;
-  text-shadow:0 1px 8px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.6)}
 
-.lock-bottom{width:100%;display:flex;flex-direction:column;align-items:center}
-.lock-heading{margin:0;font-size:18px;font-weight:700;letter-spacing:-.01em;color:#FBF3DC;
-  text-shadow:0 1px 10px rgba(0,0,0,.85),0 2px 22px rgba(0,0,0,.6)}
-.lock-hint{margin:6px 0 0;font-size:13px;color:#DCCFAE;text-shadow:0 1px 8px rgba(0,0,0,.85)}
+/* 화면 정중앙 VAULT 로고 — 로고 자체가 잠금 해제 터치 영역(지문 등록 시 지문, 미등록 시 비번창) */
+.lock-center{
+  position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;
+  padding:calc(20px + env(safe-area-inset-top)) 22px calc(20px + env(safe-area-inset-bottom));
+  pointer-events:none;
+}
+.lock-logo-btn{
+  appearance:none;border:0;background:transparent;padding:22px 16px;margin:0;border-radius:18px;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+  pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+  transition:transform .14s ease,filter .18s ease;
+}
+.lock-logo-btn:hover{filter:brightness(1.06)}
+.lock-logo-btn:active{transform:scale(.975)}
+.lock-logo-btn:focus-visible{outline:2px solid rgba(243,216,130,.8);outline-offset:4px}
+.lock-logo-btn[disabled]{cursor:default}
+.lock-logo-img{
+  display:block;width:clamp(220px, 74vw, 320px);max-width:100%;height:auto;
+  user-select:none;-webkit-user-select:none;-webkit-user-drag:none;pointer-events:none;
+  filter:drop-shadow(0 0 22px rgba(212,175,55,.16));
+}
+
+.lock-bottom{
+  position:absolute;left:0;right:0;bottom:0;
+  padding:0 22px calc(22px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;align-items:center;text-align:center;pointer-events:none;
+}
+.lock-bottom button{pointer-events:auto}
+.lock-heading{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em;color:#F6EBD0}
+.lock-hint{margin:6px 0 0;font-size:12.5px;color:#AFA488}
 .lock-notice{margin:12px 0 0;padding:9px 14px;border-radius:12px;background:rgba(20,16,8,.72);border:1px solid rgba(243,216,130,.45);
-  color:#F7E6B4;font-size:12.5px;line-height:1.55;max-width:330px;font-weight:600;text-shadow:0 1px 6px rgba(0,0,0,.7);
+  color:#F7E6B4;font-size:12.5px;line-height:1.55;max-width:330px;font-weight:600;
   backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.lock-foot{margin:18px 0 0;font-size:11.5px;color:#CFC3A3;line-height:1.5;display:flex;align-items:center;gap:6px;justify-content:center;
-  text-shadow:0 1px 8px rgba(0,0,0,.9)}
-.lock-foot .ico{width:12px;height:12px;color:#E3C66E}
+.lock-foot{margin:16px 0 0;font-size:11.5px;color:#8F8775;line-height:1.5;display:flex;align-items:center;gap:6px;justify-content:center}
+.lock-foot .ico{width:12px;height:12px;color:#C9AE5A}
 
 /* ============ 잠금 해제 : 3D 금고 열림 영상 ============ */
-/* 해제 시작과 동시에 잠금 화면 UI(타이틀·안내·버튼)는 영상 위에 겹치지 않게 걷어낸다 */
+/* 해제 시작과 동시에 잠금 화면 UI(로고·안내·버튼)는 영상 위에 겹치지 않게 걷어낸다 */
 .lock-screen.is-unlocking .lock-inner,
-.lock-screen.is-unlocking .lock-scrim,
-.lock-screen.is-unlocking .vault-door-btn{opacity:0;visibility:hidden;transition:opacity .14s ease,visibility 0s linear .14s}
+.lock-screen.is-unlocking .lock-center{opacity:0;visibility:hidden;transition:opacity .14s ease,visibility 0s linear .14s}
 .unlock-video-layer{position:fixed;inset:0;z-index:60;background:#050403;overflow:hidden;
   transition:opacity .75s ease;animation:videoIn .2s ease}
 .unlock-video-layer.is-fading{opacity:0;pointer-events:none}
@@ -425,7 +401,12 @@ h1,h2,h3,p{margin:0}
 @media (max-width:350px){
   .v-brand h1{font-size:20px}
   .h-btn{padding:0 8px;font-size:12px}
-  .lock-title{font-size:31px}
+  .lock-logo-img{width:clamp(200px, 72vw, 280px)}
+}
+/* 짧은 화면: 로고를 아래 버튼 영역과 겹치지 않게 위쪽으로 올린다 */
+@media (max-height:620px){
+  .lock-center{align-items:flex-start;padding-top:calc(72px + env(safe-area-inset-top))}
+  .lock-logo-img{width:clamp(180px, 56vw, 250px)}
 }
 </style>
 </head>
@@ -433,25 +414,17 @@ h1,h2,h3,p{margin:0}
 
 <noscript><div class="noscript">내 금고를 사용하려면 자바스크립트를 켜 주세요.</div></noscript>
 
-<!-- ============================ 잠금 화면 : 실사 3D 금고실 ============================ -->
+<!-- ============================ 잠금 화면 : 딥 블랙 × VAULT ============================ -->
 <main id="screen-lock" class="screen lock-screen">
-  <div class="vault-room" id="vault-room">
-    <div class="vault-room-frame" id="vault-room-frame">
-      <img id="vault-room-img" class="vault-room-img" src="vault-room.jpg" alt="" width="756" height="1344" draggable="false" decoding="async" fetchpriority="high">
-      <button type="button" id="vault-door-btn" class="vault-door-btn" aria-label="금고 문 열기"></button>
-    </div>
+  <h1 class="sr-only">내 금고</h1>
+
+  <div class="lock-center" id="lock-center">
+    <button type="button" id="vault-door-btn" class="lock-logo-btn" aria-label="VAULT · 금고 열기">
+      <img id="vault-logo-img" class="lock-logo-img" src="vault-logo.png" alt="" width="730" height="193" draggable="false" decoding="async" fetchpriority="high">
+    </button>
   </div>
-  <div class="lock-scrim lock-scrim-top" aria-hidden="true"></div>
-  <div class="lock-scrim lock-scrim-bottom" aria-hidden="true"></div>
 
   <div class="lock-inner" id="lock-inner">
-    <header class="lock-brand">
-      <div class="lock-emblem" aria-hidden="true"><span class="ico" data-icon="vault"></span></div>
-      <h1 class="lock-title">내 금고</h1>
-      <div class="lock-flourish" aria-hidden="true"><span></span><i>◆</i><span></span></div>
-      <p class="lock-sub">소중한 아이디와 비밀번호를 안전하게</p>
-    </header>
-
     <div class="lock-bottom">
       <p class="lock-heading" id="lock-heading">금고를 열려면 눌러 주세요</p>
       <p class="lock-hint" id="lock-hint">마스터 비밀번호로 안전하게 잠겨 있어요</p>
@@ -668,7 +641,7 @@ h1,h2,h3,p{margin:0}
 
 <!-- 3D 금고 열림 영상 레이어 (잠금 해제 시 풀스크린 재생 → 목록 화면으로 크로스페이드) -->
 <div id="unlock-video-layer" class="unlock-video-layer" hidden>
-  <video id="vault-video" class="vault-video" src="vault-open.mp4" poster="vault-room.jpg" playsinline webkit-playsinline preload="auto" muted aria-hidden="true" tabindex="-1" disablepictureinpicture></video>
+  <video id="vault-video" class="vault-video" src="vault-open.mp4" playsinline webkit-playsinline preload="auto" muted aria-hidden="true" tabindex="-1" disablepictureinpicture></video>
   <button type="button" id="btn-skip-video" class="video-skip" hidden>건너뛰기</button>
 </div>
 
