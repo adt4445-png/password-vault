@@ -116,7 +116,7 @@ h1,h2,h3,p{margin:0}
 /* 화면 정중앙 VAULT 로고 — 로고 자체가 잠금 해제 터치 영역(지문 등록 시 지문, 미등록 시 비번창) */
 .lock-center{
   position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;
-  padding:calc(20px + env(safe-area-inset-top)) 22px calc(20px + env(safe-area-inset-bottom));
+  padding:calc(20px + env(safe-area-inset-top)) 22px calc(24vh + env(safe-area-inset-bottom));
   pointer-events:none;
 }
 .lock-logo-btn{
@@ -137,12 +137,10 @@ h1,h2,h3,p{margin:0}
 
 .lock-bottom{
   position:absolute;left:0;right:0;bottom:0;
-  padding:0 22px calc(22px + env(safe-area-inset-bottom));
+  padding:0 22px calc(96px + env(safe-area-inset-bottom));
   display:flex;flex-direction:column;align-items:center;text-align:center;pointer-events:none;
 }
 .lock-bottom button{pointer-events:auto}
-.lock-heading{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em;color:#F6EBD0}
-.lock-hint{margin:6px 0 0;font-size:12.5px;color:#AFA488}
 .lock-notice{margin:12px 0 0;padding:9px 14px;border-radius:12px;background:rgba(20,16,8,.72);border:1px solid rgba(243,216,130,.45);
   color:#F7E6B4;font-size:12.5px;line-height:1.55;max-width:330px;font-weight:600;
   backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
@@ -405,8 +403,8 @@ h1,h2,h3,p{margin:0}
 }
 /* 짧은 화면: 로고를 아래 버튼 영역과 겹치지 않게 위쪽으로 올린다 */
 @media (max-height:620px){
-  .lock-center{align-items:flex-start;padding-top:calc(72px + env(safe-area-inset-top))}
   .lock-logo-img{width:clamp(180px, 56vw, 250px)}
+  .lock-bottom{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
 }
 </style>
 </head>
@@ -419,19 +417,17 @@ h1,h2,h3,p{margin:0}
   <h1 class="sr-only">내 금고</h1>
 
   <div class="lock-center" id="lock-center">
-    <button type="button" id="vault-door-btn" class="lock-logo-btn" aria-label="VAULT · 금고 열기">
+    <button type="button" id="vault-door-btn" class="lock-logo-btn" aria-label="VAULT · LOGIN">
       <img id="vault-logo-img" class="lock-logo-img" src="vault-logo.png" alt="" width="730" height="193" draggable="false" decoding="async" fetchpriority="high">
     </button>
   </div>
 
   <div class="lock-inner" id="lock-inner">
     <div class="lock-bottom">
-      <p class="lock-heading" id="lock-heading">금고를 열려면 눌러 주세요</p>
-      <p class="lock-hint" id="lock-hint">마스터 비밀번호로 안전하게 잠겨 있어요</p>
       <p class="lock-notice" id="lock-notice" role="status" hidden></p>
-      <button type="button" id="btn-bio-unlock" class="btn btn-open btn-bio-unlock" hidden><span class="ico" data-icon="fingerprint" aria-hidden="true"></span>지문으로 금고 열기</button>
-      <button type="button" id="btn-open-vault" class="btn btn-open">금고 열기</button>
-      <p class="lock-foot"><span class="ico" data-icon="lock" aria-hidden="true"></span>모든 데이터는 이 기기에만 암호화되어 저장됩니다</p>
+      <button type="button" id="btn-bio-unlock" class="btn btn-open btn-bio-unlock" hidden><span class="ico" data-icon="fingerprint" aria-hidden="true"></span>BIOMETRIC LOGIN</button>
+      <button type="button" id="btn-open-vault" class="btn btn-open">LOGIN</button>
+      <p class="lock-foot"><span class="ico" data-icon="lock" aria-hidden="true"></span>ENCRYPTED ON THIS DEVICE ONLY</p>
     </div>
   </div>
 
@@ -1227,9 +1223,7 @@ function refreshBioLockUI(){
   bioBtn.hidden = !on;
   if (!state.unlocking) bioBtn.disabled = false;
   openBtn.classList.toggle('btn-bio-alt', on);
-  if (!state.unlocking) openBtn.textContent = on ? '비밀번호로 열기' : '금고 열기';
-  const heading = $('#lock-heading');
-  if (heading) heading.textContent = on ? '지문으로 금고를 열어 주세요' : '금고를 열려면 눌러 주세요';
+  if (!state.unlocking) openBtn.textContent = on ? 'PASSWORD LOGIN' : 'LOGIN';
 }
 async function refreshBioManageUI(){
   const status = $('#bio-status');
@@ -1274,11 +1268,6 @@ async function refreshVaultBioBanner(){
 
 /* ==================== 잠금 화면 ==================== */
 function prepareLockScreen(){
-  const env = readEnvelope();
-  const bio = bioEnrolled();
-  $('#lock-hint').textContent = env
-    ? (bio ? '지문으로 빠르게 열거나 마스터 비밀번호로 열 수 있어요' : '마스터 비밀번호로 안전하게 잠겨 있어요')
-    : '처음이라면 눌러서 마스터 비밀번호를 설정하세요';
   refreshBioLockUI();
 }
 function setLockNotice(msg){
@@ -1420,7 +1409,7 @@ function startUnlockAnimation(){
   const layer = $('#unlock-video-layer');
   const video = $('#vault-video');
   const skip = $('#btn-skip-video');
-  btnOpen.disabled = true; btnOpen.textContent = '여는 중…';
+  btnOpen.disabled = true; btnOpen.textContent = 'OPENING…';
   if (bioBtn) bioBtn.disabled = true;
   doorBtn.disabled = true;
   unlockVideo.bridged = false;
